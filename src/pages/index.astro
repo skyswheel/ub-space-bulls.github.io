@@ -1,0 +1,486 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SponsorLogos from '../components/SponsorLogos.astro';
+import JoinBand from '../components/JoinBand.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { divisions } from '../data/divisions';
+import { site, stats, missions, heroPhotos, disciplines } from '../data/site';
+import { getPublishedNews } from '../lib/news';
+import { url, teamUrl } from '../lib/url';
+
+const news = (await getPublishedNews()).slice(0, 3);
+const teams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+const columns = divisions.map((d) => ({ ...d, teams: teams.filter((t) => t.data.division === d.id) }));
+const pillars = [
+  { title: 'Learn', body: 'Pick up our engineering standards, tools and software, and the design mindset behind every part of the rover.' },
+  { title: 'Apply', body: 'Put those skills, and what you learn in class, into real parts and hardware that go on the rover.' },
+  { title: 'Innovate', body: 'Research and design new solutions to hard engineering problems that drive Space Bulls into the future.' },
+];
+const operations = teams.filter((t) => !t.data.division);
+// Smallest working groups: each subteam, plus teams that aren't split further.
+const groupCount = teams.reduce((n, t) => n + Math.max(t.data.subteams.length, 1), 0);
+---
+<BaseLayout description={site.description}>
+  <section class="hero">
+    <div class="slides" aria-hidden={heroPhotos.length > 1 ? 'true' : undefined}>
+      {heroPhotos.map((p, i) => (
+        <img
+          class:list={['slide', i === 0 && 'is-active']}
+          src={url(p.src)}
+          style={'position' in p ? `object-position: ${p.position}` : undefined}
+          alt={i === 0 ? p.alt : ''}
+          fetchpriority={i === 0 ? 'high' : undefined}
+        />
+      ))}
+    </div>
+    <div class="container hero-inner">
+      <p class="eyebrow">University at Buffalo · Mars Rover Team</p>
+      <h1 class="name">Space Bulls</h1>
+      <p class="lead">{site.description}</p>
+      <div class="btn-row">
+        <a class="sb-btn sb-btn--primary sb-btn--lg" href={url('join/')}>Join the team</a>
+        <a class="sb-btn sb-btn--secondary sb-btn--lg" href={url('sponsors/')}>Sponsor us</a>
+      </div>
+      <dl class="stats">
+        {stats.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section mission">
+    <div class="container">
+      <p class="kicker">Our mission</p>
+      <h2 class="statement">Hands-on engineering, <span>from day one.</span></h2>
+      <ol class="pillars">
+        {pillars.map((p, i) => (
+          <li>
+            <span class="pillar-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container split split--top">
+      <div>
+        <h2>The University Rover Challenge</h2>
+        <div class="prose">
+          <p>
+            Run by The Mars Society, the University Rover Challenge is the premier international Mars rover
+            competition. Teams design and build rovers that could support astronauts on Mars, then test them at the
+            Mars Desert Research Station in Hanksville, Utah.
+          </p>
+        </div>
+        <dl class="facts">
+          <div><dt>Teams</dt><dd>116</dd></div>
+          <div><dt>Countries</dt><dd>18</dd></div>
+          <div><dt>Location</dt><dd>Hanksville, UT</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3 class="list-title">Four missions</h3>
+        <ol class="rule-list missions">
+          {missions.map((m, i) => (
+            <li>
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h4>{m.name}</h4>
+                <p>{m.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a class="arrow-link" href={url('rover/')}>See how our rover is built for them</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Who we are</p>
+          <h2>Students from across UB, <span class="dim">one rover.</span></h2>
+          <p class="lead">
+            {disciplines.slice(0, -1).join(', ')} and {disciplines.at(-1)} students work side by side in{' '}
+            {groupCount} teams across three divisions.
+          </p>
+        </div>
+        <a class="arrow-link" href={url('teams/')}>All teams</a>
+      </div>
+      <div class="divisions">
+        {columns.map((d) => (
+          <div class="division">
+            <h3>{d.name}</h3>
+            <p class="muted">{d.summary}</p>
+            <ul class="rule-list">
+              {d.teams.map((t) => (
+                <li>
+                  <a href={teamUrl(t.id)}>
+                    <span class="team-name">{t.data.name}</span>
+                    {t.data.subteams.length > 0 && (
+                      <span class="subs">{t.data.subteams.map((s) => s.name).join(', ')}</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {operations.length > 0 && (
+        <p class="ops muted">
+          Plus{' '}
+          {operations.map((t) => <a href={teamUrl(t.id)}>{t.data.name}</a>)}
+          , who handle sponsors, events and outreach.
+        </p>
+      )}
+    </div>
+  </section>
+
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Supported by</h2>
+          <p class="lead">The companies and organizations helping us get to Utah.</p>
+        </div>
+        <a class="arrow-link" href={url('sponsors/')}>Become a sponsor</a>
+      </div>
+      <SponsorLogos />
+    </div>
+  </section>
+
+  {news.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Latest news</h2>
+          <a class="arrow-link" href={url('news/')}>All news</a>
+        </div>
+        <div class="grid">
+          {news.map((post) => <NewsCard post={post} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <JoinBand />
+</BaseLayout>
+
+<script>
+  // Fade between hero photos when there's more than one.
+  const slides = document.querySelectorAll<HTMLImageElement>('.hero .slide');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (slides.length > 1 && !still) {
+    let i = 0;
+    setInterval(() => {
+      slides[i].classList.remove('is-active');
+      i = (i + 1) % slides.length;
+      slides[i].classList.add('is-active');
+    }, 6000);
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(92vh, 900px);
+    padding: var(--space-20) 0 var(--space-10);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .slides,
+  .hero::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero::after {
+    content: '';
+    background:
+      linear-gradient(to top, var(--bg-page) 2%, color-mix(in srgb, var(--bg-page) 75%, transparent) 40%, color-mix(in srgb, var(--bg-page) 25%, transparent) 75%),
+      linear-gradient(to right, color-mix(in srgb, var(--bg-page) 60%, transparent), transparent 70%);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1.6s ease, transform 8s linear;
+  }
+
+  .slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .hero-inner {
+    width: 100%;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--blue-200);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .name {
+    margin: 0;
+    font-size: clamp(56px, 12vw, 168px);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+  }
+
+  .hero .lead {
+    max-width: 56ch;
+    margin: var(--space-6) 0 var(--space-8);
+    color: var(--text-secondary);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-6);
+    margin: clamp(var(--space-12), 8vh, var(--space-20)) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent);
+  }
+
+  .stats dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stats dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.5vw, 40px);
+    font-weight: var(--weight-semibold);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--blue-300);
+  }
+
+  .kicker::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .statement {
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(36px, 5.5vw, 72px);
+    line-height: 1.02;
+  }
+
+  .statement span,
+  .dim {
+    color: var(--text-muted);
+  }
+
+  .pillars {
+    list-style: none;
+    margin: clamp(var(--space-10), 6vw, var(--space-16)) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 860px) {
+    .pillars {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pillars li {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .pillar-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--blue-300);
+  }
+
+  .pillars h3 {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: 26px;
+  }
+
+  .pillars p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: var(--space-6) 0 var(--space-8);
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .facts dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: var(--weight-semibold);
+  }
+
+  .list-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-4);
+  }
+
+  .missions {
+    margin-bottom: var(--space-8);
+  }
+
+  .missions li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: var(--space-4);
+    padding: var(--space-6) 0;
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    color: var(--text-brand);
+  }
+
+  .missions h4 {
+    margin: 0 0 var(--space-1);
+    font-size: 19px;
+  }
+
+  .missions p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .divisions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-10);
+  }
+
+  @media (max-width: 860px) {
+    .divisions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .division > p {
+    min-height: 3.2em;
+    font-size: var(--text-body);
+  }
+
+  .division a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-4) 0;
+    color: var(--text-primary);
+  }
+
+  .division a:hover {
+    text-decoration: none;
+    color: var(--blue-200);
+  }
+
+  .team-name {
+    font-size: 18px;
+    font-weight: var(--weight-medium);
+  }
+
+  .team-name::after {
+    content: ' →';
+    color: var(--text-muted);
+  }
+
+  .subs {
+    font-size: var(--text-body-sm);
+    color: var(--text-muted);
+  }
+
+  .ops {
+    margin-top: var(--space-8);
+  }
+
+</style>

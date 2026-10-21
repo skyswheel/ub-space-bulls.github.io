@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getPublishedNews } from '../../lib/news';
+import { site } from '../../data/site';
+
+const posts = await getPublishedNews();
+---
+<BaseLayout title="News" description="Updates from the Space Bulls rover team.">
+  <PageHeader title="News" intro="Build progress, competition updates and team announcements." />
+  <section class="section">
+    <div class="container narrow">
+      {posts.length > 0 ? (
+        <ul class="rule-list">
+          {posts.map((post) => <li><NewsCard post={post} /></li>)}
+        </ul>
+      ) : (
+        <p class="lead">
+          No posts yet. Follow <a href={site.instagram.url}>{site.instagram.handle}</a> on Instagram for the latest.
+        </p>
+      )}
+    </div>
+  </section>
+</BaseLayout>

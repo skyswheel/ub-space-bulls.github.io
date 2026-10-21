@@ -1,0 +1,186 @@
+/* Site layout on top of the Space Bulls design system (space-bulls.css).
+   Colors, fonts and spacing come from its tokens. Change them there, not here. */
+@import './space-bulls.css';
+
+:root {
+  color-scheme: dark;
+  --max-width: var(--width-content);
+  --gutter: clamp(16px, 4vw, var(--space-8));
+  --section-y: clamp(var(--space-16), 9vw, 120px);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 88px;
+}
+
+body {
+  font-size: var(--text-body-lg);
+}
+
+/* Type scale. The design system sets every heading in uppercase display type;
+   on a content site that reads as shouting, so only h1 stays uppercase. */
+h1 {
+  font-size: clamp(40px, 6.5vw, 76px);
+  line-height: 1;
+}
+
+h2,
+h3,
+h4 {
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: clamp(28px, 3.6vw, 42px);
+  line-height: 1.1;
+  margin-bottom: var(--space-5);
+}
+
+h3 {
+  font-size: 21px;
+  line-height: 1.25;
+  margin-bottom: var(--space-2);
+}
+
+.sb-card__title {
+  text-transform: none;
+  letter-spacing: -0.005em;
+}
+
+img {
+  height: auto;
+}
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.narrow {
+  max-width: 760px;
+}
+
+.section {
+  padding: var(--section-y) 0;
+}
+
+.section + .section {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.section-alt {
+  background: var(--bg-section);
+}
+
+.sb-eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+}
+
+.lead {
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.prose p {
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+/* Two columns that stack on small screens. */
+.split {
+  display: grid;
+  gap: clamp(var(--space-8), 6vw, var(--space-20));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.split--top {
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A heading row with a link on the right. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-3) var(--space-8);
+  margin-bottom: var(--space-10);
+}
+
+.section-head h2,
+.section-head p {
+  margin-bottom: 0;
+}
+
+.section-head .lead {
+  margin-top: var(--space-3);
+}
+
+.arrow-link {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.arrow-link::after {
+  content: ' →';
+}
+
+/* Lists separated by hairlines instead of boxes. */
+.rule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.rule-list > li {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.sb-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Text in [BRACKETS] is a placeholder waiting for real info. */
+.todo {
+  background: color-mix(in srgb, var(--caution-500) 22%, transparent);
+  color: var(--caution-300);
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,196 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
+import Photo from '../../components/Photo.astro';
+import Fill from '../../components/Fill.astro';
+import { divisions, divisionById } from '../../data/divisions';
+import { chief, showTeamPages } from '../../data/site';
+import { url } from '../../lib/url';
+
+const teams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const leaders = [chief, ...divisions.map((d) => d.lead)];
+---
+<BaseLayout title="Teams" description="How Space Bulls is organized: divisions, teams and subteams, and who leads each one.">
+  <!-- Add a wide group photo (at least 1600px across) with photo="images/photos/..." -->
+  <PhotoHero
+    eyebrow="Our teams"
+    title="How we're organized"
+    intro={`${words[teams.length] ?? teams.length} teams in three divisions work side by side on one rover, from first sketch to competition day.`}
+  />
+
+  <section class="section">
+    <div class="container">
+      <ul class="cards">
+        {teams.map((t, i) => {
+          const division = divisionById(t.data.division);
+          const Card = showTeamPages ? 'a' : 'div';
+          return (
+            <li id={t.id}>
+              <Card class="card" href={showTeamPages ? url(`teams/${t.id}/`) : undefined}>
+                {t.data.photo || t.data.workPhoto ? (
+                  <Photo src={t.data.photo ?? t.data.workPhoto} alt="" ratio="16 / 10" />
+                ) : (
+                  <div class="card-art sb-starfield sb-starfield--nebula" aria-hidden="true"></div>
+                )}
+                <div class="card-body">
+                  <p class="card-eyebrow">
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                    {division ? `${division.name} division` : 'Operations'}
+                  </p>
+                  <h2>{t.data.name}</h2>
+                  <p class="summary"><Fill text={t.data.summary} /></p>
+                  {t.data.subteams.length > 0 && (
+                    <p class="subs">{t.data.subteams.map((s) => s.name).join(' · ')}</p>
+                  )}
+                </div>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Who leads the team</h2>
+          <p class="lead">
+            The Chief Engineer sets the rover's technical direction and runs the project. Each division lead oversees
+            the teams in their division.
+          </p>
+        </div>
+        <a class="arrow-link" href={url('about/#leadership')}>Full leadership</a>
+      </div>
+      <ul class="leaders">
+        {leaders.map((p) => (
+          <li>
+            <span class="role">{p.role}</span>
+            <span class="name"><Fill text={p.name} /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  .card-art {
+    aspect-ratio: 16 / 10;
+  }
+
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    color: var(--text-primary);
+    background: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    transition: border-color var(--dur-fast);
+  }
+
+  a.card:hover {
+    text-decoration: none;
+    border-color: var(--blue-400);
+  }
+
+  .card :global(.photo img),
+  .card :global(.photo .slot) {
+    border: 0;
+    border-bottom: 1px solid var(--border-hairline);
+    border-radius: 0;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+
+  .card-eyebrow {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .card-eyebrow span {
+    color: var(--blue-300);
+  }
+
+  .card h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 24px;
+    transition: color var(--dur-fast);
+  }
+
+  .card:hover h2 {
+    color: var(--blue-200);
+  }
+
+  .summary {
+    margin: 0;
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .subs {
+    margin: auto 0 0;
+    padding-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--text-muted);
+  }
+
+  .leaders {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  }
+
+  .leaders li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--accent-primary);
+  }
+
+  .role {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: var(--weight-semibold);
+  }
+</style>

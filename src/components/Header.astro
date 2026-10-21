@@ -1,0 +1,345 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import { divisions } from '../data/divisions';
+import { showTeamPages } from '../data/site';
+import { getPublishedNews } from '../lib/news';
+
+// The Teams dropdown lists every file in src/content/teams/, grouped by division.
+const allTeams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+const teams = [...divisions.map((d) => d.id), undefined].flatMap((id) => {
+  const group = allTeams.filter((t) => t.data.division === id);
+  const division = divisions.find((d) => d.id === id);
+  return group.map((t, i) => ({
+    href: `teams/${t.id}/`,
+    label: t.data.name,
+    group: i === 0 ? (division ? division.name : 'Operations') : undefined,
+  }));
+});
+
+type Link = { href: string; label: string; group?: string };
+const links: (Link & { children?: Link[] })[] = [
+  { href: 'about/', label: 'About' },
+  showTeamPages ? { href: 'teams/', label: 'Teams', children: [{ href: 'teams/', label: 'All teams' }, ...teams] } : { href: 'teams/', label: 'Teams' },
+  { href: 'rover/', label: 'Rover' },
+  ...((await getPublishedNews()).length > 0 ? [{ href: 'news/', label: 'News' }] : []),
+  { href: 'sponsors/', label: 'Sponsors' },
+  { href: 'join/', label: 'Join' },
+];
+
+const current = Astro.url.pathname;
+const isActive = (href: string) => current.startsWith(url(href));
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="wordmark" href={url()}>
+      <img src={url('images/logo-horizontal-white.png')} alt="Space Bulls" width="221" height="28" />
+    </a>
+
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <nav id="site-nav" class="nav" aria-label="Main">
+      <ul>
+        {links.map((link) =>
+          link.children ? (
+            <li class="has-menu">
+              <div class="menu-row">
+                <a href={url(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>
+                  {link.label}
+                </a>
+                <button class="submenu-toggle" aria-expanded="false" aria-controls={`menu-${link.label}`} aria-label={`Show ${link.label} pages`}>
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+              <ul class="submenu" id={`menu-${link.label}`}>
+                {link.children.map((child) => (
+                  <li class:list={{ grouped: !!child.group }}>
+                    {child.group && <span class="group-label">{child.group}</span>}
+                    <a href={url(child.href)} aria-current={current === url(child.href) ? 'page' : undefined}>
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            <li>
+              <a href={url(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+      <a class="sb-btn sb-btn--primary nav-cta" href={url('contact/')}>Contact us</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    toggle.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
+    nav?.classList.toggle('open', !open);
+  });
+
+  // Dropdowns: the arrow button opens and closes them (hover also opens them on desktop).
+  document.querySelectorAll<HTMLButtonElement>('.submenu-toggle').forEach((btn) => {
+    const item = btn.closest('.has-menu');
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      item?.classList.toggle('open', open);
+    };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(btn.getAttribute('aria-expanded') !== 'true');
+    });
+    item?.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Escape') {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!item?.contains(e.target as Node)) setOpen(false);
+    });
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg-page) 82%, transparent);
+    backdrop-filter: var(--blur-panel);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .wordmark img {
+    display: block;
+    width: auto;
+    height: 28px;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav > ul {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav ul a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: var(--weight-medium);
+  }
+
+  .nav ul a:hover,
+  .nav ul a[aria-current='page'] {
+    background: var(--surface-blue-wash);
+    color: var(--blue-200);
+    text-decoration: none;
+  }
+
+  .has-menu {
+    position: relative;
+  }
+
+  .menu-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .has-menu .menu-row > a {
+    padding-right: 4px;
+  }
+
+  .submenu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 34px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .submenu-toggle:hover {
+    color: var(--blue-200);
+    background: var(--surface-blue-wash);
+  }
+
+  .submenu-toggle svg {
+    transition: transform var(--dur-fast) var(--ease-standard);
+  }
+
+  .has-menu.open .submenu-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 260px;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    background: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* Invisible bridge so the menu doesn't close while the mouse moves down to it. */
+  .submenu::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    height: 10px;
+  }
+
+  @media (min-width: 961px) and (hover: hover) {
+    .has-menu:hover .submenu {
+      display: block;
+    }
+  }
+
+  .has-menu.open .submenu {
+    display: block;
+  }
+
+  .submenu a {
+    white-space: nowrap;
+  }
+
+  .group-label {
+    display: block;
+    padding: var(--space-2) 12px var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-brand);
+  }
+
+  .submenu .grouped:not(:nth-child(2)) {
+    margin-top: var(--space-1);
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .submenu li:first-child {
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: var(--space-1);
+    padding-bottom: var(--space-1);
+  }
+
+  .menu-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  @media (max-width: 960px) {
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 12px var(--gutter) 20px;
+      background: var(--bg-page);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav.open {
+      display: flex;
+    }
+
+    .nav > ul {
+      flex-direction: column;
+    }
+
+    .nav ul a {
+      padding: 12px;
+    }
+
+    .menu-row {
+      justify-content: space-between;
+    }
+
+    .submenu-toggle {
+      width: 44px;
+      height: 44px;
+    }
+
+    .submenu {
+      position: static;
+      min-width: 0;
+      margin: 0 0 var(--space-2) var(--space-4);
+      padding: 0 0 0 var(--space-2);
+      background: none;
+      border: 0;
+      border-left: 1px solid var(--border-hairline);
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .submenu a {
+      white-space: normal;
+    }
+  }
+</style>

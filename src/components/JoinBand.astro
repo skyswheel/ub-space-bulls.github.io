@@ -1,0 +1,77 @@
+---
+// The "come build with us" section at the bottom of most pages.
+import Fill from './Fill.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<section class="join-band sb-starfield">
+  <div class="container band">
+    <div>
+      <h2>Build a Mars rover with us</h2>
+      <p class="lead">
+        Open to every University at Buffalo student, in any major. Come to a meeting, pick a team, and start building.
+      </p>
+      <div class="btn-row">
+        <a class="sb-btn sb-btn--primary sb-btn--lg" href={url('join/')}>How to join</a>
+        <a class="sb-btn sb-btn--secondary sb-btn--lg" href={url('sponsors/')}>Sponsor the team</a>
+      </div>
+    </div>
+    <dl class="meet">
+      <div>
+        <dt>General meetings</dt>
+        <dd><a href={site.discord}>{site.meetings.when} ↗</a></dd>
+      </div>
+      <div>
+        <dt>Where</dt>
+        <dd><Fill text={site.meetings.where} /></dd>
+      </div>
+      <div>
+        <dt>Contact</dt>
+        <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .join-band {
+    padding: var(--section-y) 0;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .band {
+    display: grid;
+    gap: clamp(var(--space-8), 6vw, var(--space-20));
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  @media (max-width: 860px) {
+    .band {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .meet {
+    margin: 0;
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: color-mix(in srgb, var(--surface-panel) 85%, transparent);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-body-lg);
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../lib/url';
+import { formatDate } from '../../lib/date';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<BaseLayout title={post.data.title} description={post.data.summary}>
+  <article class="section">
+    <div class="container post">
+      <a class="back" href={url('news/')}>← All news</a>
+      <time datetime={post.data.date.toISOString()} class="muted">{formatDate(post.data.date)}</time>
+      <h1>{post.data.title}</h1>
+      {post.data.author && <p class="muted">By {post.data.author}</p>}
+      <div class="body">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    max-width: 720px;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 24px;
+    text-decoration: none;
+  }
+
+  time {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .body {
+    margin-top: 32px;
+  }
+
+  .body :global(h2) {
+    margin-top: 1.6em;
+  }
+
+  .body :global(img) {
+    border-radius: var(--radius-lg);
+    margin: 24px 0;
+  }
+</style>

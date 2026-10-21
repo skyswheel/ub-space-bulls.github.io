@@ -1,0 +1,89 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  intro?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { title, intro, crumbs = [] } = Astro.props;
+---
+<header class="page-header">
+  <div class="container">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((c) => (
+            <li>{c.href ? <a href={url(c.href)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <h1>{title}</h1>
+    {intro && <p class="lead intro">{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    padding: clamp(var(--space-16), 9vw, 112px) 0 clamp(var(--space-10), 5vw, var(--space-16));
+    border-bottom: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  /* Faint instrument grid that fades out downward. */
+  .page-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--grid-graticule);
+    mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    pointer-events: none;
+  }
+
+  .page-header > .container {
+    position: relative;
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--text-disabled);
+  }
+
+  .crumbs a {
+    color: var(--text-secondary);
+  }
+
+  .crumbs a:hover {
+    color: var(--blue-200);
+    text-decoration: none;
+  }
+
+  h1 {
+    max-width: 18ch;
+    margin-bottom: 0;
+  }
+
+  .intro {
+    max-width: 62ch;
+    margin: var(--space-6) 0 0;
+  }
+</style>

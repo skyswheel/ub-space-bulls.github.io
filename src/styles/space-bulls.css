@@ -1,0 +1,639 @@
+/* Space Bulls design system — copied from the Claude Design project
+   ("Space Bulls Star Densities.html" export, 2026-10-20). Don't edit by hand;
+   re-copy it if the design system changes. Fonts load from Google Fonts in BaseLayout. */
+
+/* Space Bulls design system — global entry point. Consumers link this one file. */
+/* Fonts — Google Fonts. Chakra Petch (display/UI titles), IBM Plex Sans (body),
+   IBM Plex Mono (telemetry, IDs, timestamps). See readme.md "Type substitution". */
+:root {
+  --font-display: "Chakra Petch", "Eurostile", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+}
+
+:root {
+  /* ── Base ink ramp — a blue-black vacuum ground. Chroma stays under 0.02
+        so the brand blue is the only saturated thing on the page. ───────── */
+  --ink-900: #04060b; /* deep space — page ground */
+  --ink-800: #080b13; /* section ground */
+  --ink-700: #0d111b; /* panel / card surface */
+  --ink-600: #141924; /* raised surface, input fill */
+  --ink-500: #1d2331; /* hairline borders, dividers */
+  --ink-400: #2b3242; /* strong border, disabled fill */
+  --ink-300: #4a5364; /* disabled text, axis lines */
+  --ink-200: #7b8698; /* muted text */
+  --ink-100: #b9c2d0; /* secondary text */
+
+  /* ── Light ── */
+  --white: #ffffff;
+  --star-100: #f4f7fc; /* primary text — starlight, never pure white at size */
+  --star-200: #dde5f0;
+
+  /* ── Brand blue ramp — 500 is the logo blue, sampled #005bbb ───────────── */
+  --blue-900: #021b38;
+  --blue-800: #04294f;
+  --blue-700: #063b72;
+  --blue-600: #004b9b;
+  --blue-500: #005bbb; /* BRAND — logo, fills, focus */
+  --blue-400: #2e7fd8;
+  --blue-300: #4d9bff; /* the on-dark blue: use this for blue text/lines */
+  --blue-200: #7ab2ff;
+  --blue-100: #c2dbff;
+
+  /* ── Mars rust — the planetary accent. Terrain, surface-ops, warm marks ── */
+  --rust-700: #4a1c0a;
+  --rust-500: #c1440e;
+  --rust-300: #e8703a;
+  --rust-100: #f7c3a8;
+
+  /* ── Telemetry semantics ── */
+  --nominal-500: #17b47c;
+  --nominal-300: #35d6a4;
+  --caution-500: #c8891a;
+  --caution-300: #f2b441;
+  --fault-500: #c3382b;
+  --fault-300: #ff6a58;
+
+  /* ── Semantic aliases — always prefer these in components ─────────────── */
+  --bg-page: var(--ink-900);
+  --bg-section: var(--ink-800);
+  --surface-panel: var(--ink-700);
+  --surface-raised: var(--ink-600);
+  --surface-field: var(--ink-600);
+  --surface-blue-wash: color-mix(in srgb, var(--blue-500) 14%, transparent);
+
+  --text-primary: var(--star-100);
+  --text-secondary: var(--ink-100);
+  --text-muted: var(--ink-200);
+  --text-disabled: var(--ink-300);
+  --text-brand: var(--blue-300);
+  --text-on-blue: var(--white);
+  --text-mono: var(--blue-200);
+
+  --border-hairline: var(--ink-500);
+  --border-strong: var(--ink-400);
+  --border-brand: var(--blue-500);
+
+  --accent-primary: var(--blue-500);
+  --accent-hover: var(--blue-400);
+  --accent-press: var(--blue-600);
+  --accent-planetary: var(--rust-500);
+
+  --status-nominal: var(--nominal-300);
+  --status-caution: var(--caution-300);
+  --status-fault: var(--fault-300);
+
+  --focus-ring: var(--blue-300);
+  --selection-bg: color-mix(in srgb, var(--blue-500) 45%, transparent);
+}
+
+:root {
+  /* Display — Chakra Petch, uppercase, tight. Titles and numbers. */
+  --text-display-1: 64px;
+  --text-display-2: 48px;
+  --text-display-3: 34px;
+  --text-title: 24px;
+  --text-subtitle: 18px;
+
+  /* Body — IBM Plex Sans */
+  --text-body-lg: 17px;
+  --text-body: 15px;
+  --text-body-sm: 13px;
+
+  /* Mono / labels */
+  --text-mono-md: 13px;
+  --text-mono-sm: 11px;
+  --text-label: 11px; /* uppercase eyebrow, 0.14em tracking */
+
+  --leading-tight: 1.05; /* @kind font */
+  --leading-title: 1.2; /* @kind font */
+  --leading-body: 1.55; /* @kind font */
+
+  --track-display: -0.02em; /* @kind font */
+  --track-label: 0.14em; /* @kind font */
+  --track-mono: 0.02em; /* @kind font */
+
+  --weight-regular: 400; /* @kind font */
+  --weight-medium: 500; /* @kind font */
+  --weight-semibold: 600; /* @kind font */
+  --weight-bold: 700; /* @kind font */
+}
+
+:root {
+  /* 4px base grid. Interfaces here are dense; marketing pages use 10–16. */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  --gutter-panel: var(--space-4);
+  --gutter-page: var(--space-8);
+  --measure-prose: 62ch; /* @kind spacing */
+  --width-content: 1200px; /* @kind spacing */
+  --control-height: 34px; /* @kind spacing */
+  --control-height-lg: 44px; /* @kind spacing */
+}
+
+:root {
+  /* Corners are nearly square — this is instrument hardware, not a consumer app. */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* Chamfer — the logo's cut corner, as a clip-path. Apply to panels and
+     primary buttons sparingly (one or two per view). */
+  --chamfer-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); /* @kind other */
+  --chamfer-lg: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); /* @kind other */
+
+  /* Elevation on a black ground is a hairline plus ambient darkness —
+     never a soft grey drop shadow. */
+  --shadow-flush: inset 0 0 0 1px var(--ink-500);
+  --shadow-panel: 0 0 0 1px var(--ink-500), 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-modal: 0 0 0 1px var(--ink-400), 0 30px 80px rgba(0, 0, 0, 0.8);
+  --glow-brand: 0 0 0 1px var(--blue-500), 0 0 24px color-mix(in srgb, var(--blue-500) 45%, transparent);
+  --glow-soft: 0 0 18px color-mix(in srgb, var(--blue-300) 22%, transparent);
+}
+
+:root {
+  /* Instrument motion: quick, linear-ish, no bounce, no overshoot. */
+  --dur-instant: 90ms; /* @kind other */
+  --dur-fast: 140ms; /* @kind other */
+  --dur-base: 220ms; /* @kind other */
+  --dur-slow: 420ms; /* @kind other */
+  --dur-orbit: 60s; /* @kind other */ /* starfield drift / orbit rings */
+
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1); /* @kind other */
+  --ease-out: cubic-bezier(0, 0, 0.25, 1); /* @kind other */
+  --ease-linear: linear; /* @kind other */
+
+  --transition-control: color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard); /* @kind other */
+}
+
+:root {
+  /* Starfield — CSS-only point stars, three parallax densities. Use as a
+     background on page and hero grounds; never behind body copy at full
+     strength. Layer over --bg-page. */
+  --starfield-far: radial-gradient(1px 1px at 12% 18%, rgba(244, 247, 252, 0.55) 50%, transparent 50%),
+    radial-gradient(1px 1px at 43% 9%, rgba(244, 247, 252, 0.35) 50%, transparent 50%),
+    radial-gradient(1px 1px at 71% 26%, rgba(244, 247, 252, 0.45) 50%, transparent 50%),
+    radial-gradient(1px 1px at 88% 12%, rgba(194, 219, 255, 0.5) 50%, transparent 50%),
+    radial-gradient(1px 1px at 27% 62%, rgba(244, 247, 252, 0.3) 50%, transparent 50%),
+    radial-gradient(1px 1px at 58% 78%, rgba(244, 247, 252, 0.4) 50%, transparent 50%),
+    radial-gradient(1px 1px at 92% 66%, rgba(194, 219, 255, 0.35) 50%, transparent 50%),
+    radial-gradient(1px 1px at 6% 88%, rgba(244, 247, 252, 0.3) 50%, transparent 50%); /* @kind other */
+  --starfield-near: radial-gradient(2px 2px at 33% 34%, rgba(255, 255, 255, 0.85) 45%, transparent 50%),
+    radial-gradient(2px 2px at 79% 48%, rgba(194, 219, 255, 0.7) 45%, transparent 50%),
+    radial-gradient(2px 2px at 17% 71%, rgba(255, 255, 255, 0.6) 45%, transparent 50%); /* @kind other */
+  --starfield-size: 620px 620px; /* @kind other */
+
+  /* Dense field — deep-sky, for full-bleed title grounds and posters. */
+  --starfield-dense:
+    radial-gradient(1px 1px at 4% 7%, rgba(244,247,252,0.5) 50%, transparent 50%),
+    radial-gradient(1px 1px at 19% 23%, rgba(194,219,255,0.45) 50%, transparent 50%),
+    radial-gradient(1px 1px at 31% 5%, rgba(244,247,252,0.4) 50%, transparent 50%),
+    radial-gradient(1px 1px at 38% 41%, rgba(244,247,252,0.35) 50%, transparent 50%),
+    radial-gradient(1px 1px at 47% 16%, rgba(194,219,255,0.5) 50%, transparent 50%),
+    radial-gradient(1px 1px at 55% 57%, rgba(244,247,252,0.3) 50%, transparent 50%),
+    radial-gradient(1px 1px at 62% 31%, rgba(244,247,252,0.45) 50%, transparent 50%),
+    radial-gradient(1px 1px at 69% 72%, rgba(194,219,255,0.4) 50%, transparent 50%),
+    radial-gradient(1px 1px at 76% 12%, rgba(244,247,252,0.35) 50%, transparent 50%),
+    radial-gradient(1px 1px at 84% 45%, rgba(244,247,252,0.5) 50%, transparent 50%),
+    radial-gradient(1px 1px at 91% 83%, rgba(194,219,255,0.35) 50%, transparent 50%),
+    radial-gradient(1px 1px at 13% 61%, rgba(244,247,252,0.4) 50%, transparent 50%),
+    radial-gradient(1px 1px at 25% 89%, rgba(244,247,252,0.3) 50%, transparent 50%),
+    radial-gradient(1px 1px at 44% 94%, rgba(194,219,255,0.35) 50%, transparent 50%),
+    radial-gradient(1px 1px at 66% 96%, rgba(244,247,252,0.3) 50%, transparent 50%),
+    radial-gradient(1px 1px at 97% 27%, rgba(244,247,252,0.4) 50%, transparent 50%); /* @kind other */
+
+  /* A cluster — stars gathered toward one corner, for asymmetric hero grounds. */
+  --starfield-cluster:
+    radial-gradient(1.5px 1.5px at 82% 14%, rgba(255,255,255,0.9) 45%, transparent 50%),
+    radial-gradient(1px 1px at 88% 24%, rgba(194,219,255,0.7) 50%, transparent 50%),
+    radial-gradient(1px 1px at 74% 26%, rgba(244,247,252,0.6) 50%, transparent 50%),
+    radial-gradient(1px 1px at 92% 9%, rgba(244,247,252,0.55) 50%, transparent 50%),
+    radial-gradient(1px 1px at 68% 12%, rgba(194,219,255,0.5) 50%, transparent 50%),
+    radial-gradient(1px 1px at 79% 34%, rgba(244,247,252,0.4) 50%, transparent 50%),
+    radial-gradient(1px 1px at 95% 38%, rgba(244,247,252,0.3) 50%, transparent 50%); /* @kind other */
+
+  /* Nebula washes — a breath of color behind a dense field. Never behind body copy. */
+  --nebula-blue: radial-gradient(70% 55% at 22% 30%, color-mix(in srgb, var(--blue-500) 26%, transparent) 0%, transparent 70%); /* @kind other */
+  --nebula-rust: radial-gradient(60% 50% at 78% 68%, color-mix(in srgb, var(--rust-500) 22%, transparent) 0%, transparent 72%); /* @kind other */
+  --nebula-pair:
+    radial-gradient(70% 55% at 22% 30%, color-mix(in srgb, var(--blue-500) 24%, transparent) 0%, transparent 70%),
+    radial-gradient(55% 45% at 80% 72%, color-mix(in srgb, var(--rust-500) 18%, transparent) 0%, transparent 72%); /* @kind other */
+
+  /* Planet disc — a lit limb with a terminator falling to shadow. */
+  --planet-blue: radial-gradient(circle at 30% 26%, var(--blue-400) 0%, var(--blue-700) 22%, var(--blue-900) 44%, var(--ink-900) 66%); /* @kind other */
+  --planet-rust: radial-gradient(circle at 30% 26%, var(--rust-500) 0%, var(--rust-700) 24%, #200d05 46%, var(--ink-900) 68%); /* @kind other */
+
+  /* Meteor — one thin diagonal streak, fading at both ends. */
+  --meteor-streak: linear-gradient(115deg, transparent 0%, transparent 47.4%, color-mix(in srgb, var(--blue-200) 65%, transparent) 50%, transparent 52.6%, transparent 100%); /* @kind other */
+
+  /* Dust — a faint sensor-grain overlay for photographic and full-bleed grounds. */
+  --dust-grain: repeating-radial-gradient(circle at 0 0, rgba(244,247,252,0.035) 0 1px, transparent 1px 3px); /* @kind other */
+  --dust-grain-size: 7px 7px; /* @kind other */
+
+  /* Horizon — the thin blue atmosphere line the logo's arc implies. */
+  --horizon-glow: radial-gradient(120% 60% at 50% 108%, color-mix(in srgb, var(--blue-500) 42%, transparent) 0%, transparent 68%); /* @kind other */
+  /* Mars limb — a rust terminator, for surface-ops and planetary contexts. */
+  --limb-rust: radial-gradient(120% 70% at 50% 112%, color-mix(in srgb, var(--rust-500) 40%, transparent) 0%, transparent 70%); /* @kind other */
+
+  /* Instrument grid — faint 40px graticule for map, plot and telemetry grounds. */
+  --grid-graticule: linear-gradient(to right, color-mix(in srgb, var(--blue-300) 8%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(to bottom, color-mix(in srgb, var(--blue-300) 8%, transparent) 1px, transparent 1px) 0 0 / 40px 40px; /* @kind other */
+
+  /* Scrim over imagery so text keeps 4.5:1. */
+  --scrim-bottom: linear-gradient(to top, rgba(4, 6, 11, 0.95) 0%, rgba(4, 6, 11, 0.6) 45%, transparent 100%); /* @kind other */
+  --blur-panel: saturate(140%) blur(14px); /* @kind other */
+}
+
+/* ── Star grounds ───────────────────────────────────────────────────────────
+   .sb-starfield            the default two-layer field (page and section grounds)
+   .sb-starfield--dense     deep sky: title grounds, posters, full-bleed slides
+   .sb-starfield--cluster   stars gathered top-right, for asymmetric heroes
+   .sb-starfield--nebula    adds the blue/rust nebula pair under the stars
+   .sb-starfield--drift     60s linear parallax drift (two layers, two speeds)
+   .sb-dust                 grain overlay, layer it over any ground or photo
+   Combine: class="sb-starfield sb-starfield--dense sb-starfield--drift".
+   ──────────────────────────────────────────────────────────────────────── */
+.sb-starfield {
+  background-color: var(--bg-page);
+  background-image: var(--starfield-near), var(--starfield-far);
+  background-size: var(--starfield-size); /* one size for every layer — a list would cycle */
+}
+.sb-starfield--dense {
+  background-image: var(--starfield-near), var(--starfield-dense), var(--starfield-far);
+  background-size: 700px 700px;
+}
+.sb-starfield--cluster {
+  background-image: var(--starfield-cluster), var(--starfield-far);
+  background-size: 100% 100%; /* element-anchored: the cluster stays in the corner */
+}
+/* The nebula rides on an overlay rather than in the image list, so the wash can
+   fill the element while the stars keep tiling. Needs a positioned parent. */
+.sb-starfield--nebula { position: relative; }
+.sb-starfield--nebula::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--nebula-pair); background-size: 100% 100%;
+}
+.sb-starfield--drift { animation: sb-drift var(--dur-orbit) var(--ease-linear) infinite; }
+@keyframes sb-drift {
+  from { background-position: 0 0; }
+  to { background-position: -700px 350px; }
+}
+.sb-dust::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--dust-grain); background-size: var(--dust-grain-size);
+}
+
+/* ── Single stars ───────────────────────────────────────────────────────────
+   .sb-star is a four-point mark for accents — bullets in a mono list, the
+   dot between metadata items, a lit point on a diagram. Size it with
+   font-size or width/height; add --twinkle for a slow opacity pulse. */
+.sb-star {
+  display: inline-block; width: 10px; height: 10px; flex: none;
+  background: currentColor;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+.sb-star--lg { width: 18px; height: 18px; }
+.sb-star--twinkle { animation: sb-twinkle 3.2s var(--ease-standard) infinite; }
+@keyframes sb-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.82); } }
+
+/* ── Orbit ring ── a thin elliptical path; wrap a mark to put it in orbit. */
+.sb-orbit {
+  position: relative; display: inline-grid; place-items: center;
+  padding: 22px 34px;
+}
+.sb-orbit::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--blue-300) 40%, transparent);
+  transform: rotate(-18deg);
+}
+.sb-orbit::after {
+  content: ""; position: absolute; top: 50%; left: 0; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--blue-200); box-shadow: var(--glow-soft);
+  transform: rotate(-18deg) translate(2px, -20px);
+}
+
+/* ── Planet disc ── a lit sphere for hero corners and section marks. */
+.sb-planet {
+  border-radius: 50%; background-image: var(--planet-blue);
+  box-shadow: 0 0 50px color-mix(in srgb, var(--blue-500) 16%, transparent);
+}
+.sb-planet--rust { background-image: var(--planet-rust); box-shadow: 0 0 50px color-mix(in srgb, var(--rust-500) 14%, transparent); }
+.sb-planet--ringed::after {
+  content: ""; position: absolute; inset: -18% -34%; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--blue-200) 45%, transparent);
+  transform: rotate(-16deg);
+}
+
+/* ── Meteor ── one streak, used at most once per view. */
+.sb-meteor { background-image: var(--meteor-streak); background-size: 100% 100%; }
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+}
+h1 { font-size: var(--text-display-2); line-height: var(--leading-tight); }
+h2 { font-size: var(--text-display-3); }
+h3 { font-size: var(--text-title); }
+h4 { font-size: var(--text-subtitle); }
+h5, h6 {
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  color: var(--text-muted);
+}
+
+p { margin: 0 0 var(--space-4); max-width: var(--measure-prose); text-wrap: pretty; }
+code, kbd, samp, pre { font-family: var(--font-mono); font-size: var(--text-mono-md); }
+img, svg { display: block; max-width: 100%; }
+hr { height: 1px; border: 0; background: var(--border-hairline); margin: var(--space-8) 0; }
+
+a { color: var(--text-brand); text-decoration: none; text-underline-offset: 3px; }
+a:hover { color: var(--blue-200); text-decoration: underline; }
+a:active { color: var(--blue-400); }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+::selection { background: var(--selection-bg); color: var(--white); }
+
+/* Utility: the uppercase mono eyebrow used throughout the brand. */
+.sb-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Space Bulls component layer. Classes consumed by the React components in
+   components/**; also usable directly in plain HTML. Every value comes from
+   the tokens — no raw hexes below this line. */
+
+/* ── Icon ── Lucide glyphs painted with currentColor via mask-image. */
+.sb-icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+/* ── Buttons ── */
+.sb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--control-height); padding: 0 var(--space-4);
+  font-family: var(--font-display); font-size: 13px; font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: transparent; color: var(--text-primary);
+  cursor: pointer; white-space: nowrap; transition: var(--transition-control);
+}
+.sb-btn:disabled, .sb-btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.sb-btn--primary { background: var(--accent-primary); color: var(--text-on-blue); clip-path: var(--chamfer-sm); border-radius: 0; }
+.sb-btn--primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: var(--glow-soft); }
+.sb-btn--primary:active:not(:disabled) { background: var(--accent-press); }
+.sb-btn--secondary { border-color: var(--border-strong); color: var(--text-primary); }
+.sb-btn--secondary:hover:not(:disabled) { border-color: var(--blue-300); color: var(--blue-200); }
+.sb-btn--secondary:active:not(:disabled) { background: var(--surface-blue-wash); }
+.sb-btn--ghost { color: var(--text-secondary); padding-inline: var(--space-2); }
+.sb-btn--ghost:hover:not(:disabled) { color: var(--text-primary); background: color-mix(in srgb, var(--star-100) 7%, transparent); }
+.sb-btn--ghost:active:not(:disabled) { background: color-mix(in srgb, var(--star-100) 12%, transparent); }
+.sb-btn--danger { border-color: var(--fault-500); color: var(--fault-300); }
+.sb-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--fault-500) 18%, transparent); }
+.sb-btn--sm { min-height: 26px; padding: 0 var(--space-3); font-size: 11px; }
+.sb-btn--lg { min-height: var(--control-height-lg); padding: 0 var(--space-6); font-size: 15px; }
+.sb-btn--block { width: 100%; }
+
+.sb-iconbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--control-height); height: var(--control-height); padding: 0;
+  font-size: 16px; color: var(--text-secondary);
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius-md);
+  cursor: pointer; transition: var(--transition-control);
+}
+.sb-iconbtn:hover:not(:disabled) { color: var(--text-primary); background: color-mix(in srgb, var(--star-100) 8%, transparent); }
+.sb-iconbtn:active:not(:disabled) { background: var(--surface-blue-wash); }
+.sb-iconbtn--outlined { border-color: var(--border-hairline); }
+.sb-iconbtn--active { color: var(--blue-200); background: var(--surface-blue-wash); border-color: var(--blue-700); }
+.sb-iconbtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.sb-iconbtn--sm { width: 26px; height: 26px; font-size: 13px; }
+
+/* ── Badge / Tag ── */
+.sb-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--text-mono-sm);
+  letter-spacing: var(--track-label); text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.sb-badge--brand { background: var(--blue-900); color: var(--blue-200); border-color: var(--blue-700); }
+.sb-badge--neutral { background: var(--ink-600); color: var(--text-secondary); border-color: var(--border-hairline); }
+.sb-badge--nominal { background: color-mix(in srgb, var(--nominal-500) 18%, transparent); color: var(--nominal-300); border-color: color-mix(in srgb, var(--nominal-500) 45%, transparent); }
+.sb-badge--caution { background: color-mix(in srgb, var(--caution-500) 20%, transparent); color: var(--caution-300); border-color: color-mix(in srgb, var(--caution-500) 50%, transparent); }
+.sb-badge--fault { background: color-mix(in srgb, var(--fault-500) 20%, transparent); color: var(--fault-300); border-color: color-mix(in srgb, var(--fault-500) 50%, transparent); }
+.sb-badge--planetary { background: var(--rust-700); color: var(--rust-100); border-color: color-mix(in srgb, var(--rust-500) 60%, transparent); }
+
+.sb-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  font-size: var(--text-body-sm); color: var(--text-secondary);
+  border: 1px solid var(--border-hairline); background: var(--surface-raised);
+}
+.sb-tag--brand { border-color: var(--blue-700); color: var(--blue-200); background: var(--blue-900); }
+.sb-tag__remove { display: inline-flex; color: var(--text-muted); background: none; border: 0; padding: 0; cursor: pointer; font-size: 12px; }
+.sb-tag__remove:hover { color: var(--text-primary); }
+
+/* ── Status dot ── */
+.sb-status { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-secondary); }
+.sb-status__dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.sb-status--nominal .sb-status__dot { background: var(--status-nominal); box-shadow: 0 0 8px var(--status-nominal); }
+.sb-status--caution .sb-status__dot { background: var(--status-caution); box-shadow: 0 0 8px var(--status-caution); }
+.sb-status--fault .sb-status__dot { background: var(--status-fault); box-shadow: 0 0 8px var(--status-fault); animation: sb-pulse 1.4s var(--ease-linear) infinite; }
+.sb-status--offline .sb-status__dot { background: var(--ink-300); }
+@keyframes sb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ── Fields ── */
+.sb-field { display: flex; flex-direction: column; gap: 5px; }
+.sb-field__label { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.sb-field__hint { font-size: var(--text-body-sm); color: var(--text-muted); }
+.sb-field__hint--error { color: var(--fault-300); }
+.sb-input, .sb-select {
+  width: 100%; min-height: var(--control-height); padding: 0 var(--space-3);
+  font-family: var(--font-body); font-size: 14px; color: var(--text-primary);
+  background: var(--surface-field); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md); caret-color: var(--blue-300);
+  transition: var(--transition-control);
+}
+textarea.sb-input { min-height: 88px; padding: var(--space-2) var(--space-3); line-height: var(--leading-body); resize: vertical; }
+.sb-input::placeholder { color: var(--text-disabled); }
+.sb-input:hover, .sb-select:hover { border-color: var(--border-strong); }
+.sb-input:focus-visible, .sb-select:focus-visible { border-color: var(--blue-300); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue-500) 25%, transparent); }
+.sb-input--error { border-color: var(--fault-500); }
+.sb-input:disabled, .sb-select:disabled { color: var(--text-disabled); background: var(--ink-700); cursor: not-allowed; }
+.sb-input--mono { font-family: var(--font-mono); letter-spacing: var(--track-mono); }
+.sb-select {
+  appearance: none; padding-right: var(--space-8);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-200) 50%), linear-gradient(135deg, var(--ink-200) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+
+.sb-choice { display: inline-flex; align-items: flex-start; gap: var(--space-2); font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+.sb-choice input { position: absolute; opacity: 0; width: 0; height: 0; }
+.sb-choice__box {
+  width: 16px; height: 16px; flex: none; margin-top: 3px;
+  border: 1px solid var(--border-strong); background: var(--surface-field);
+  display: grid; place-items: center; transition: var(--transition-control);
+}
+.sb-choice--checkbox .sb-choice__box { border-radius: var(--radius-sm); }
+.sb-choice--radio .sb-choice__box { border-radius: 50%; }
+.sb-choice:hover .sb-choice__box { border-color: var(--blue-300); }
+.sb-choice input:checked + .sb-choice__box { background: var(--accent-primary); border-color: var(--accent-primary); }
+.sb-choice--radio input:checked + .sb-choice__box { background: var(--accent-primary); box-shadow: inset 0 0 0 3px var(--ink-900); }
+.sb-choice input:focus-visible + .sb-choice__box { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sb-choice__mark { width: 10px; height: 10px; color: var(--white); opacity: 0; }
+.sb-choice input:checked + .sb-choice__box .sb-choice__mark { opacity: 1; }
+.sb-choice input:disabled ~ * { opacity: 0.4; }
+
+.sb-switch { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; font-size: 14px; color: var(--text-secondary); }
+.sb-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.sb-switch__track {
+  width: 38px; height: 20px; flex: none; padding: 2px; border-radius: var(--radius-pill);
+  background: var(--ink-500); border: 1px solid var(--border-strong);
+  transition: var(--transition-control);
+}
+.sb-switch__thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink-100); transition: transform var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard); }
+.sb-switch input:checked + .sb-switch__track { background: var(--accent-primary); border-color: var(--blue-400); }
+.sb-switch input:checked + .sb-switch__track .sb-switch__thumb { transform: translateX(18px); background: var(--white); }
+.sb-switch input:focus-visible + .sb-switch__track { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sb-switch input:disabled ~ * { opacity: 0.4; }
+
+/* ── Surfaces ── */
+.sb-card {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-5); background: var(--surface-panel);
+  border: 1px solid var(--border-hairline); border-radius: var(--radius-lg);
+}
+.sb-card--chamfer { border-radius: 0; clip-path: var(--chamfer-lg); border: 0; box-shadow: var(--shadow-flush); }
+.sb-card--interactive { cursor: pointer; transition: var(--transition-control), transform var(--dur-fast) var(--ease-standard); }
+.sb-card--interactive:hover { border-color: var(--blue-700); box-shadow: var(--glow-soft); }
+.sb-card--interactive:active { transform: translateY(1px); }
+.sb-card__kicker { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-brand); }
+.sb-card__title { font-family: var(--font-display); font-size: var(--text-subtitle); text-transform: uppercase; letter-spacing: var(--track-display); margin: 0; }
+.sb-card__body { margin: 0; font-size: var(--text-body-sm); color: var(--text-secondary); }
+
+.sb-panel { display: flex; flex-direction: column; background: var(--surface-panel); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); overflow: hidden; }
+.sb-panel__head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-hairline); background: var(--ink-800); }
+.sb-panel__title { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-secondary); margin-right: auto; }
+.sb-panel__body { padding: var(--gutter-panel); flex: 1; min-height: 0; }
+.sb-panel__body--flush { padding: 0; }
+
+/* ── Readout — the telemetry number block ── */
+.sb-readout { display: flex; flex-direction: column; gap: 2px; }
+.sb-readout__label { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.sb-readout__value { white-space: nowrap; font-family: var(--font-display); font-size: 28px; font-weight: var(--weight-semibold); line-height: 1; letter-spacing: var(--track-display); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.sb-readout__unit { white-space: nowrap; font-family: var(--font-mono); font-size: var(--text-mono-md); color: var(--text-muted); margin-left: 4px; letter-spacing: var(--track-mono); }
+.sb-readout__delta { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--text-muted); }
+.sb-readout--nominal .sb-readout__value { color: var(--nominal-300); }
+.sb-readout--caution .sb-readout__value { color: var(--caution-300); }
+.sb-readout--fault .sb-readout__value { color: var(--fault-300); }
+.sb-readout--lg .sb-readout__value { font-size: 44px; }
+
+/* ── Tabs ── */
+.sb-tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border-hairline); }
+.sb-tab {
+  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: var(--space-2) var(--space-3); cursor: pointer;
+  font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--track-label);
+  text-transform: uppercase; color: var(--text-muted); transition: var(--transition-control);
+}
+.sb-tab:hover { color: var(--text-primary); }
+.sb-tab[aria-selected="true"] { color: var(--blue-200); border-bottom-color: var(--accent-primary); }
+.sb-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* ── Dialog ── */
+.sb-dialog-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: var(--space-8); background: rgba(4, 6, 11, 0.78); backdrop-filter: blur(6px); z-index: 40; }
+.sb-dialog { width: min(460px, 100%); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: var(--surface-panel); box-shadow: var(--shadow-modal); clip-path: var(--chamfer-lg); }
+.sb-dialog__title { font-family: var(--font-display); font-size: var(--text-title); text-transform: uppercase; letter-spacing: var(--track-display); margin: 0; }
+.sb-dialog__body { font-size: var(--text-body); color: var(--text-secondary); margin: 0; }
+.sb-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* ── Tooltip ── */
+.sb-tooltip-wrap { position: relative; display: inline-flex; }
+.sb-tooltip {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  padding: 4px 8px; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--text-primary);
+  background: var(--ink-600); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  opacity: 0; transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.sb-tooltip-wrap:hover .sb-tooltip, .sb-tooltip-wrap:focus-within .sb-tooltip { opacity: 1; }
+
+/* ── Toast ── */
+.sb-toast { display: flex; align-items: flex-start; gap: var(--space-3); width: min(360px, 100%); padding: var(--space-3) var(--space-4); background: var(--ink-600); border: 1px solid var(--border-strong); border-left: 2px solid var(--accent-primary); border-radius: var(--radius-md); box-shadow: var(--shadow-panel); }
+.sb-toast--nominal { border-left-color: var(--nominal-300); }
+.sb-toast--caution { border-left-color: var(--caution-300); }
+.sb-toast--fault { border-left-color: var(--fault-300); }
+.sb-toast__title { font-family: var(--font-display); font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+.sb-toast__body { font-size: var(--text-body-sm); color: var(--text-secondary); }
+.sb-toast__icon { font-size: 16px; margin-top: 2px; color: var(--text-brand); }
+
+/* ── Table ── */
+.sb-table { width: 100%; border-collapse: collapse; font-size: var(--text-body-sm); }
+.sb-table th { text-align: left; padding: var(--space-2) var(--space-3); font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-strong); }
+.sb-table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); }
+.sb-table tbody tr:hover td { background: color-mix(in srgb, var(--blue-500) 8%, transparent); color: var(--text-primary); }
+.sb-table td.sb-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-mono); text-align: right; }
+
+/* ── Progress / meter ── */
+.sb-meter { display: flex; flex-direction: column; gap: 5px; }
+.sb-meter__head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.sb-meter__track { height: 4px; background: var(--ink-500); border-radius: var(--radius-pill); overflow: hidden; }
+.sb-meter__fill { height: 100%; background: var(--accent-primary); border-radius: var(--radius-pill); transition: width var(--dur-base) var(--ease-out); }
+.sb-meter--nominal .sb-meter__fill { background: var(--nominal-300); }
+.sb-meter--caution .sb-meter__fill { background: var(--caution-300); }
+.sb-meter--fault .sb-meter__fill { background: var(--fault-300); }
+

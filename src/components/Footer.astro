@@ -1,0 +1,129 @@
+---
+import { url } from '../lib/url';
+import { site } from '../data/site';
+import { getPublishedNews } from '../lib/news';
+
+const hasNews = (await getPublishedNews()).length > 0;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container cols">
+    <div class="brand">
+      <img src={url('images/space-bulls-wordmark.png')} alt="Space Bulls" width="139" height="64" />
+      <p>
+        The Mars rover team at the University at Buffalo, competing in the University Rover Challenge.
+      </p>
+      <p class="addr">University at Buffalo<br />Buffalo, New York</p>
+    </div>
+    <nav aria-label="Footer">
+      <p class="heading">Team</p>
+      <ul>
+        <li><a href={url('about/')}>About</a></li>
+        <li><a href={url('teams/')}>Teams</a></li>
+        <li><a href={url('rover/')}>Rover</a></li>
+        {hasNews && <li><a href={url('news/')}>News</a></li>}
+      </ul>
+    </nav>
+    <nav aria-label="Get involved">
+      <p class="heading">Get involved</p>
+      <ul>
+        <li><a href={url('join/')}>Join the team</a></li>
+        <li><a href={url('sponsors/')}>Sponsor us</a></li>
+        <li><a href={url(site.sponsorPackage)}>Sponsorship package</a></li>
+        <li><a href={site.ublinked}>UBLinked</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p class="heading">Contact</p>
+      <ul>
+        <li><a href={url('contact/')}>Contact form</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.instagram.url}>Instagram</a></li>
+        <li><a href={site.linkedin.url}>LinkedIn</a></li>
+        <li><a href={site.github}>GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container legal">
+    <span>© {year} Space Bulls</span>
+    <span>A student organization at the University at Buffalo</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background: var(--ink-800);
+    border-top: 1px solid var(--border-hairline);
+    padding: var(--space-16) 0 var(--space-8);
+    font-size: var(--text-body);
+  }
+
+  .cols {
+    display: grid;
+    gap: var(--space-10);
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .brand img {
+    height: 48px;
+    width: auto;
+    margin-bottom: var(--space-4);
+  }
+
+  .brand p {
+    max-width: 36ch;
+    color: var(--text-muted);
+  }
+
+  .addr {
+    font-size: var(--text-body-sm);
+  }
+
+  .heading {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  a {
+    color: var(--text-secondary);
+  }
+
+  a:hover {
+    color: var(--blue-200);
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-hairline);
+    font-size: var(--text-body-sm);
+    color: var(--text-muted);
+  }
+</style>

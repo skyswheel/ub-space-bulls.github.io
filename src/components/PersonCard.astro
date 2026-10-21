@@ -1,0 +1,94 @@
+---
+import Photo from './Photo.astro';
+import Fill from './Fill.astro';
+
+interface Props {
+  name: string;
+  role: string;
+  note?: string;
+  major?: string;
+  email?: string;
+  linkedin?: string;
+  photo?: string;
+  featured?: boolean;
+}
+const { name, role, note, major, email, linkedin, photo, featured = false } = Astro.props;
+const hasEmail = email && !email.startsWith('[');
+// Until a headshot exists, show the person's initials instead of an empty slot.
+const initials = name.startsWith('[') ? '' : name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+---
+<article class:list={['person', { featured }]}>
+  {photo ? (
+    <Photo src={photo} alt={`${name}, ${role}`} ratio="1 / 1" />
+  ) : (
+    <div class="avatar" aria-hidden="true">
+      {initials || (
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      )}
+    </div>
+  )}
+  <div class="info">
+    <p class="role">{role}</p>
+    <h3 class="name"><Fill text={name} /></h3>
+    {note && <p class="note">{note}</p>}
+    {major && <p class="detail"><Fill text={major} /></p>}
+    {hasEmail && <a class="detail email" href={`mailto:${email}`}>{email}</a>}
+    {linkedin && <a class="detail link" href={linkedin}>LinkedIn ↗</a>}
+  </div>
+</article>
+
+<style>
+  .person {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-panel);
+    font-family: var(--font-mono);
+    font-size: clamp(28px, 4vw, 44px);
+    letter-spacing: var(--track-label);
+    color: var(--text-muted);
+  }
+
+  .role {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-brand);
+  }
+
+  .name {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .note {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .detail {
+    display: block;
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-body-sm);
+    color: var(--text-muted);
+  }
+
+  .email,
+  .link {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-brand);
+  }
+</style>

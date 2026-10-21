@@ -1,0 +1,428 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import SponsorLogos from '../components/SponsorLogos.astro';
+import { site, stats } from '../data/site';
+import { url } from '../lib/url';
+
+// Content from the 2026–2027 Sponsorship Package (public/space-bulls-sponsorship-package.pdf).
+// Update these lists when the package changes.
+
+const seasonGoal = 21000;
+const budget = [
+  { item: 'Travel to Utah', amount: 9000 },
+  { item: 'Electronics', amount: 7500 },
+  { item: 'Manufacturing & materials', amount: 2000 },
+  { item: 'Testing', amount: 1300 },
+  { item: 'Registration & outreach', amount: 1200 },
+];
+const maxBudget = Math.max(...budget.map((b) => b.amount));
+
+const tiers = [
+  { name: 'Bronze', amount: '$250+' },
+  { name: 'Silver', amount: '$500+' },
+  { name: 'Gold', amount: '$1,000+' },
+  { name: 'Platinum', amount: '$2,500+' },
+];
+
+// Lowest tier (index into `tiers`) that includes each benefit.
+const benefits = [
+  { benefit: 'Logo on website & social media', from: 0 },
+  { benefit: 'Logo decal on the rover', from: 1 },
+  { benefit: 'Logo on team apparel', from: 1 },
+  { benefit: 'Internship & job postings to members', from: 1 },
+  { benefit: 'Candidate introductions for open roles', from: 2 },
+  { benefit: 'Access to student resume book', from: 2 },
+  { benefit: 'Invitation to demos & team meetings', from: 2 },
+  { benefit: 'Technical talk or info session with the team', from: 3 },
+  { benefit: 'Sponsor spotlight on Discord, newsletter & LinkedIn', from: 3 },
+];
+
+const inKind = [
+  { name: 'Actuators', body: 'Servos, motors, and linear actuators for the arm and drivetrain.', priority: true },
+  { name: 'Onboard compute', body: 'NVIDIA Jetson modules for autonomy and vision processing.', priority: true },
+  { name: 'Materials', body: 'Carbon fiber, aluminum, and steel stock for chassis and structures.', priority: true },
+  { name: 'Sensors', body: 'LiDAR, stereo cameras (e.g. ZED), encoders, IMUs.', priority: false },
+  { name: 'Machining access', body: 'Shop time, CNC, or waterjet cutting for custom parts.', priority: false },
+  { name: 'Something else?', body: 'If it helps a student engineering team, we want to hear about it.', priority: false },
+];
+
+const reasons = [
+  { title: 'Hire from the team', body: 'Post internships and jobs to members, get candidate introductions, and access our resume book.' },
+  { title: 'Put your name on the rover', body: 'Your logo on the rover, team apparel, this website and our social media.' },
+  { title: 'Back hands-on engineering at UB', body: 'Your support goes directly into parts, testing, and getting the rover to competition.' },
+];
+
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+---
+<BaseLayout title="Sponsors" description="Sponsor Space Bulls, the University at Buffalo's Mars rover team competing in the University Rover Challenge.">
+  <PageHeader
+    title="Sponsor Space Bulls"
+    intro="Space Bulls is student-led and relies on sponsorships, university support, and student fundraising to design, build, test, and transport our rover to the University Rover Challenge in Utah."
+  >
+    <div class="btn-row header-cta">
+      <a class="sb-btn sb-btn--primary sb-btn--lg" href={site.sponsorForm} target="_blank" rel="noopener">Sponsorship interest form</a>
+      <a class="sb-btn sb-btn--secondary sb-btn--lg" href={url(site.sponsorPackage)}>Download the package (PDF)</a>
+    </div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Why sponsor us</h2>
+      </div>
+      <ol class="reasons">
+        {reasons.map((r, i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{r.title}</h3>
+            <p>{r.body}</p>
+          </li>
+        ))}
+      </ol>
+      <dl class="stats">
+        {stats.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container split">
+      <div>
+        <h2>The 2026–27 season</h2>
+        <p class="goal">{usd(seasonGoal)}</p>
+        <p class="lead">
+          Our season goal. Every dollar goes into the rover and getting it to competition at the Mars Desert Research
+          Station in Hanksville, Utah.
+        </p>
+      </div>
+      <figure class="budget">
+        <figcaption>Where the money goes</figcaption>
+        <ul class="bars">
+          {budget.map((b) => (
+            <li class="bar-row">
+              <span>{b.item}</span>
+              <span class="bar-value">
+                {usd(b.amount)} <span class="muted">· {Math.round((b.amount / seasonGoal) * 100)}%</span>
+              </span>
+              <span class="bar-track" aria-hidden="true">
+                <span class="bar-fill" style={`width: ${(b.amount / maxBudget) * 100}%`}></span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Sponsorship tiers</h2>
+          <p class="lead">In-kind donations count toward every tier at fair market value.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="benefits">
+          <caption class="visually-hidden">Benefits included at each sponsorship tier</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Benefit</span></th>
+              {tiers.map((t, i) => (
+                <th scope="col" class:list={{ top: i === tiers.length - 1 }}>
+                  <span class="tier-name">{t.name}</span>
+                  <span class="tier-amount">{t.amount}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {benefits.map((b) => (
+              <tr>
+                <th scope="row">{b.benefit}</th>
+                {tiers.map((_, i) =>
+                  i >= b.from ? (
+                    <td class:list={['yes', { top: i === tiers.length - 1 }]}><span aria-hidden="true">✓</span><span class="visually-hidden">Included</span></td>
+                  ) : (
+                    <td class:list={['no', { top: i === tiers.length - 1 }]}><span aria-hidden="true">—</span><span class="visually-hidden">Not included</span></td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container split split--top">
+      <div>
+        <h2>In-kind and hardware support</h2>
+        <p class="lead">
+          Cash isn't the only way to help. Donated hardware, components, and shop access go straight onto the rover.
+          We're happy to work with you on logistics, pickup, or shipping.
+        </p>
+        <Photo src="images/photos/meeting-electronics.jpg" alt="Two members wiring electronics at a workbench" ratio="4 / 3" />
+      </div>
+      <ul class="rule-list in-kind">
+        {inKind.map((k) => (
+          <li>
+            <h3>
+              {k.name}
+              {k.priority && <span class="sb-badge sb-badge--brand">Priority</span>}
+            </h3>
+            <p>{k.body}</p>
+          </li>
+        ))}
+        <li>
+          <h3>Industry partnership</h3>
+          <p>
+            We're always looking for industry partners to consult with as questions come up, and to help set our
+            members up for careers in the field.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Current partners and sponsors</h2>
+      </div>
+      <SponsorLogos />
+    </div>
+  </section>
+
+  <section class="section contact-band sb-starfield">
+    <div class="container split">
+      <div>
+        <h2>Interested in sponsoring?</h2>
+        <p class="lead">Fill out our interest form or reach out directly. We'd love to hear from you.</p>
+        <div class="btn-row">
+          <a class="sb-btn sb-btn--primary sb-btn--lg" href={site.sponsorForm} target="_blank" rel="noopener">Sponsorship interest form</a>
+          <a class="sb-btn sb-btn--secondary sb-btn--lg" href={`mailto:${site.email}`}>Email us</a>
+        </div>
+      </div>
+      <dl class="contacts">
+        <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href={site.instagram.url} target="_blank" rel="noopener">{site.instagram.handle}</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href={site.linkedin.url} target="_blank" rel="noopener">{site.linkedin.handle}</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .header-cta {
+    margin-top: var(--space-8);
+  }
+
+  .reasons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+
+  .reasons li {
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--accent-primary);
+  }
+
+  .n {
+    display: block;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-muted);
+  }
+
+  .reasons p {
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: var(--space-16) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  @media (max-width: 640px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stats dt,
+  .contacts dt,
+  .budget figcaption {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stats dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: var(--weight-semibold);
+  }
+
+  .goal {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: clamp(56px, 8vw, 88px);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    color: var(--text-brand);
+  }
+
+  .budget {
+    margin: 0;
+  }
+
+  .budget figcaption {
+    margin-bottom: var(--space-5);
+  }
+
+  .bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .bar-value {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-track {
+    grid-column: 1 / -1;
+    height: 8px;
+    background: var(--ink-600);
+    border-radius: var(--radius-sm);
+  }
+
+  .bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--blue-400);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .benefits {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+  }
+
+  .benefits th,
+  .benefits td {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-hairline);
+    text-align: center;
+  }
+
+  .benefits thead th {
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .tier-name {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .tier-amount {
+    display: block;
+    margin-top: var(--space-1);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: var(--weight-semibold);
+  }
+
+  .benefits .top {
+    background: var(--surface-blue-wash);
+  }
+
+  .benefits th[scope='row'] {
+    text-align: left;
+    font-weight: var(--weight-regular);
+    color: var(--text-secondary);
+  }
+
+  .benefits .yes {
+    color: var(--blue-200);
+    font-weight: var(--weight-semibold);
+  }
+
+  .benefits .no {
+    color: var(--text-disabled);
+  }
+
+  .in-kind li {
+    padding: var(--space-5) 0;
+  }
+
+  .in-kind h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-1);
+  }
+
+  .in-kind p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .contact-band {
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .contacts {
+    margin: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .contacts dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-subtitle);
+  }
+</style>

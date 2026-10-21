@@ -1,0 +1,66 @@
+---
+// A photo, or an empty, labelled slot until the photo exists.
+// <Photo label="Group photo at the fall GBM" />                      → empty slot
+// <Photo src="images/photos/team.jpg" alt="..." caption="..." />    → real photo
+import { url } from '../lib/url';
+
+interface Props {
+  src?: string;
+  alt?: string;
+  label?: string;
+  caption?: string;
+  ratio?: string;
+  class?: string;
+  eager?: boolean;
+}
+const { src, alt = '', label = 'Photo', caption, ratio = '3 / 2', class: className, eager = false } = Astro.props;
+---
+<figure class:list={['photo', className]}>
+  {src ? (
+    <img src={url(src)} alt={alt} style={`aspect-ratio: ${ratio}`} loading={eager ? 'eager' : 'lazy'} />
+  ) : (
+    <div class="slot" style={`aspect-ratio: ${ratio}`} role="img" aria-label={`Photo coming soon: ${label}`}>
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      <span>{label}</span>
+    </div>
+  )}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .photo {
+    margin: 0;
+  }
+
+  img,
+  .slot {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--text-muted);
+    background: var(--surface-panel);
+    border: 1px dashed var(--border-strong);
+  }
+
+  figcaption {
+    margin-top: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--text-muted);
+  }
+</style>

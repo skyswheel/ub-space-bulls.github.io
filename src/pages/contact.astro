@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+const form = site.contactForm;
+const action = `https://docs.google.com/forms/d/e/${form.id}/formResponse`;
+const viewUrl = `https://docs.google.com/forms/d/e/${form.id}/viewform`;
+---
+<BaseLayout title="Contact" description="Get in touch with Space Bulls, the University at Buffalo's Mars rover team.">
+  <PageHeader
+    title="Contact us"
+    intro="Questions about the team, joining, or working with us? Send us a message and we'll get back to you."
+  />
+
+  <section class="section">
+    <div class="container contact">
+      <div>
+        <form id="contact-form" class="form" action={action} method="POST" target="contact-sink">
+          <div class="row">
+            <label class="sb-field">
+              <span class="sb-field__label">Name</span>
+              <input class="sb-input" name={form.fields.name} autocomplete="name" placeholder="Your name" required />
+            </label>
+            <label class="sb-field">
+              <span class="sb-field__label">Email</span>
+              <input class="sb-input" type="email" name={form.fields.email} autocomplete="email" placeholder="you@example.com" required />
+            </label>
+          </div>
+          <label class="sb-field">
+            <span class="sb-field__label">Subject</span>
+            <input class="sb-input" name={form.fields.subject} placeholder="What's this about?" required />
+          </label>
+          <label class="sb-field">
+            <span class="sb-field__label">Message</span>
+            <textarea class="sb-input" name={form.fields.message} rows="7" placeholder="Your message" required></textarea>
+          </label>
+          <button class="sb-btn sb-btn--primary sb-btn--lg" type="submit">Send message</button>
+        </form>
+
+        <div id="contact-done" class="done" hidden tabindex="-1">
+          <h2>Thanks, your message was sent.</h2>
+          <p class="muted">We'll get back to you at the email you gave us.</p>
+        </div>
+
+        <p class="muted fallback">
+          Having trouble? <a href={viewUrl}>Use the Google Form directly</a> or email us.
+        </p>
+        <iframe name="contact-sink" title="" hidden></iframe>
+      </div>
+
+      <aside class="other">
+        <h2>Reach us directly</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt>Instagram</dt>
+            <dd><a href={site.instagram.url}>{site.instagram.handle}</a></dd>
+          </div>
+          <div>
+            <dt>LinkedIn</dt>
+            <dd><a href={site.linkedin.url}>{site.linkedin.handle}</a></dd>
+          </div>
+        </dl>
+        <div class="paths">
+          <p><strong>Want to join?</strong> <a href={url('join/')}>See how to get started</a>.</p>
+          <p><strong>Interested in sponsoring?</strong> <a href={url('sponsors/')}>See sponsorship options</a>.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // The form posts to Google Forms inside a hidden iframe, so the visitor stays
+  // on this page. Swap in the thank-you message once the post goes out.
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const done = document.getElementById('contact-done');
+  form?.addEventListener('submit', () => {
+    const button = form.querySelector('button');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Sending…';
+    }
+    setTimeout(() => {
+      form.hidden = true;
+      if (done) {
+        done.hidden = false;
+        done.focus();
+      }
+    }, 600);
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: clamp(var(--space-10), 6vw, var(--space-16));
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .form .sb-input {
+    font-size: 16px;
+  }
+
+  .form button {
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+
+  .done {
+    padding: var(--space-8) 0;
+    border-top: 2px solid var(--accent-primary);
+    outline: none;
+  }
+
+  .done h2 {
+    margin-bottom: var(--space-2);
+  }
+
+  .fallback {
+    margin-top: var(--space-6);
+    font-size: var(--text-body-sm);
+  }
+
+  .other h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  dl > div {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    font-size: 18px;
+  }
+
+  .paths {
+    margin-top: var(--space-8);
+  }
+
+  .paths p {
+    color: var(--text-secondary);
+  }
+</style>

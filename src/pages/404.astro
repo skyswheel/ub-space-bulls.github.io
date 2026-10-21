@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+<BaseLayout title="Page not found">
+  <section class="lost sb-starfield sb-starfield--dense">
+    <div class="container">
+      <p class="sb-eyebrow">Error 404 · Signal lost</p>
+      <h1>This page drove off course</h1>
+      <p class="lead">The page you're looking for doesn't exist or has moved.</p>
+      <div class="btn-row">
+        <a class="sb-btn sb-btn--primary sb-btn--lg" href={url()}>Back to home</a>
+        <a class="sb-btn sb-btn--secondary sb-btn--lg" href={url('teams/')}>Our teams</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    flex: 1;
+    padding: clamp(var(--space-16), 14vw, 180px) 0;
+  }
+
+  h1 {
+    max-width: 14ch;
+  }
+
+  .lead {
+    margin-bottom: var(--space-8);
+  }
+</style>

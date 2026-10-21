@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import PersonCard from '../components/PersonCard.astro';
+import Fill from '../components/Fill.astro';
+import { divisions } from '../data/divisions';
+import { chief, timeline, ahead, disciplines, workshops } from '../data/site';
+import { url } from '../lib/url';
+
+---
+<BaseLayout title="About" description="Who Space Bulls is, where we came from, and who leads the team.">
+  <PageHeader
+    title="About Space Bulls"
+    intro="We're an interdisciplinary student team at the University at Buffalo that designs, manufactures, and operates a Mars rover for the University Rover Challenge."
+  />
+
+  <section class="section">
+    <div class="container">
+      <Photo
+        src="images/photos/team-group.jpg"
+        alt="Space Bulls members together in a University at Buffalo lecture hall"
+        ratio="8 / 3"
+        class="group-photo"
+        eager
+      />
+    </div>
+    <div class="container split">
+      <div>
+        <h2>From the classroom to real engineering</h2>
+        <div class="prose">
+          <p>
+            Space Bulls exists to bring hands-on engineering experience to our members and to our community. Members
+            design real hardware, manufacture it, and test it against the same requirements a team on Mars would face.
+          </p>
+          <p>
+            Classes teach the theory. On the team, members put it to work under real constraints: deadlines, budgets,
+            and parts that have to survive the Utah desert.
+          </p>
+        </div>
+      </div>
+      <div>
+        <dl class="facts">
+          <div>
+            <dt>Disciplines</dt>
+            <dd>{disciplines.join(', ')}, and more</dd>
+          </div>
+          <div>
+            <dt>Workshops we run</dt>
+            <dd>{workshops.join(', ')}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container split split--top">
+      <div>
+        <h2>Our story so far</h2>
+        <p class="lead">
+          Space Bulls was founded in fall 2024. We're still a young team, but we're building something meant to last.
+          Each class of members passes what they've learned on to the next, with the end goal of Space Bulls becoming
+          a lasting part of the Western New York engineering community.
+        </p>
+      </div>
+      <ol class="timeline">
+        {timeline.map((t) => (
+          <li>
+            <span class="when">{t.when}</span>
+            <p><Fill text={t.what} /></p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Where we're headed</h2>
+          <p class="lead">Our goals for the 2026–2027 season and beyond.</p>
+        </div>
+      </div>
+      <ol class="ahead">
+        {ahead.map((a, i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span>{a}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="leadership">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Leadership</h2>
+          <p class="lead">
+            The Chief Engineer leads the rover's technical direction and runs the project. Three division leads each
+            oversee a group of teams.
+          </p>
+        </div>
+        <a class="arrow-link" href={url('teams/')}>See every team</a>
+      </div>
+
+      <div class="tier">
+        <h3 class="tier-title">Chief Engineer</h3>
+        <div class="people people--one">
+          <PersonCard {...chief} />
+        </div>
+      </div>
+
+      <div class="tier">
+        <h3 class="tier-title">Division leads</h3>
+        <div class="people">
+          {divisions.map((d) => <PersonCard {...d.lead} />)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>From our meetings</h2>
+      <div class="gallery">
+        <Photo src="images/photos/meeting-room.jpg" alt="Members working on laptops and electronics at a Space Bulls work session" ratio="4 / 3" />
+        <Photo src="images/photos/meeting-electronics.jpg" alt="Two members wiring electronics at a workbench" ratio="4 / 3" />
+        <Photo src="images/photos/meeting-workshop.jpg" alt="Members working together at a team meeting" ratio="4 / 3" />
+        <Photo src="images/photos/gbm-lecture-hall.jpg" alt="Members filling a tiered lecture hall at a general body meeting" ratio="4 / 3" />
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  .container :global(.group-photo) {
+    margin-bottom: clamp(var(--space-10), 6vw, var(--space-16));
+  }
+
+  .container :global(.group-photo img) {
+    border-radius: 16px;
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-5);
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .facts dd {
+    margin: var(--space-1) 0 0;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border-strong);
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 0 0 var(--space-8) var(--space-8);
+  }
+
+  .timeline li:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    background: var(--accent-primary);
+    box-shadow: 0 0 0 4px var(--bg-page);
+    transform: rotate(45deg);
+  }
+
+  .when {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-md);
+    letter-spacing: var(--track-mono);
+    color: var(--text-brand);
+  }
+
+  .timeline p {
+    margin: var(--space-1) 0 0;
+    font-size: 19px;
+  }
+
+  .ahead {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .ahead li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--accent-primary);
+    font-size: 19px;
+  }
+
+  .n {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-muted);
+  }
+
+  .tier + .tier {
+    margin-top: var(--space-16);
+  }
+
+  .tier-title {
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .people {
+    display: grid;
+    gap: var(--space-8) var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 240px));
+  }
+
+  .people--one {
+    grid-template-columns: minmax(0, 280px);
+  }
+
+  .people--small {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 190px));
+  }
+
+  .gallery {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 860px) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

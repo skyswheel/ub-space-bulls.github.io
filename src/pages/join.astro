@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import Fill from '../components/Fill.astro';
+import { divisions } from '../data/divisions';
+import { site, disciplines, workshops } from '../data/site';
+import { url, teamUrl } from '../lib/url';
+
+const teams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+
+const steps = [
+  { title: 'Join our Discord', body: 'Meetings, announcements and every team’s channel are all there.', link: { label: 'Join the Discord ↗', href: site.discord } },
+  { title: 'Pick a team', body: 'Come to a meeting, talk to the leads of the teams that interest you, and find where you fit.' },
+  { title: 'Learn by doing', body: `Get trained at our workshops (${workshops.join(', ')}) and start on a real part of the rover.` },
+];
+
+// Unknown answers stay as [placeholders] until the team fills them in.
+const faq = [
+  { q: 'Do I need experience?', a: 'No. We give new members what they need to get started, then you build your skills by applying them to real parts of the rover.' },
+  { q: 'Do I have to be an engineering major?', a: `No. Our members study ${disciplines.join(', ').toLowerCase()} and more, and our Operations & Outreach team needs people from every background.` },
+  { q: 'How much time does it take?', a: 'It’s up to you. Give an hour a week when you’re busy, or as much time as you want to commit.' },
+  { q: 'Does it cost anything?', a: 'No. There are no dues.' },
+  { q: 'When can I join?', a: 'The start of each semester is best, since that’s when we run training. But if you’re eager to learn, you can easily pick things up any time.' },
+];
+---
+<BaseLayout title="Join" description="How to join Space Bulls, the University at Buffalo's Mars rover team.">
+  <PageHeader
+    title="Join Space Bulls"
+    intro="Build real hardware that has to work in the Utah desert. We're open to University at Buffalo students from any major."
+  >
+    <div class="btn-row header-cta">
+      <a class="sb-btn sb-btn--primary sb-btn--lg" href="#get-started">How to get started</a>
+      <a class="sb-btn sb-btn--secondary sb-btn--lg" href={`mailto:${site.email}`}>Email us</a>
+    </div>
+  </PageHeader>
+
+  <section class="section" id="get-started">
+    <div class="container split split--top">
+      <div>
+        <h2>How to get started</h2>
+        <ol class="rule-list steps">
+          {steps.map((s, i) => (
+            <li>
+              <span class="num">{i + 1}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p><Fill text={s.body} /></p>
+                {s.link && <a class="step-link" href={s.link.href}>{s.link.label}</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Photo src="images/photos/meeting-room.jpg" alt="Members working on laptops and electronics at a Space Bulls work session" ratio="3 / 4" />
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Find your team</h2>
+          <p class="lead">Read about each team, then talk to its leads at a meeting.</p>
+        </div>
+        <a class="arrow-link" href={url('teams/')}>All teams</a>
+      </div>
+      <div class="team-grid">
+        {divisions.map((d) => (
+          <div>
+            <h3 class="col-title">{d.name}</h3>
+            <ul class="rule-list">
+              {teams.filter((t) => t.data.division === d.id).map((t) => (
+                <li><a href={teamUrl(t.id)}>{t.data.name} →</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div>
+          <h3 class="col-title">Operations</h3>
+          <ul class="rule-list">
+            {teams.filter((t) => !t.data.division).map((t) => (
+              <li><a href={teamUrl(t.id)}>{t.data.name} →</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--top">
+      <div>
+        <h2>What you'll learn</h2>
+        <p class="lead">
+          Members learn by working on real hardware, with training from our own workshops and from more experienced
+          members.
+        </p>
+      </div>
+      <dl class="learn">
+        <div>
+          <dt>Workshops</dt>
+          <dd>{workshops.join(' · ')}</dd>
+        </div>
+        <div>
+          <dt>On the rover</dt>
+          <dd>Mechanical design and manufacturing, electronics and power, embedded software, autonomy, and science instrumentation.</dd>
+        </div>
+        <div>
+          <dt>Beyond engineering</dt>
+          <dd>Systems engineering, project management, technical writing for competition reviews, and working with sponsors.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container narrow">
+      <h2>Questions</h2>
+      <div class="faq">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p><Fill text={f.a} /></p>
+          </details>
+        ))}
+      </div>
+      <p class="muted more">
+        Anything else? Email <a href={`mailto:${site.email}`}>{site.email}</a> or message us on
+        <a href={site.instagram.url}>Instagram</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .header-cta {
+    margin-top: var(--space-8);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: var(--space-4);
+    padding: var(--space-6) 0;
+  }
+
+  .num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    clip-path: var(--chamfer-sm);
+    background: var(--accent-primary);
+    color: var(--text-on-blue);
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+  }
+
+  .steps h3 {
+    margin-bottom: var(--space-1);
+  }
+
+  .steps p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .step-link {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-weight: var(--weight-medium);
+  }
+
+  .team-grid {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 860px) {
+    .team-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .col-title,
+  .learn dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  .team-grid a {
+    display: block;
+    padding: var(--space-3) 0;
+    color: var(--text-primary);
+    font-size: 18px;
+  }
+
+  .team-grid a:hover {
+    color: var(--blue-200);
+    text-decoration: none;
+  }
+
+  .learn {
+    margin: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .learn > div {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .learn dd {
+    margin: 0;
+    font-size: 19px;
+  }
+
+  .faq {
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  details {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5) 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 19px;
+    font-weight: var(--weight-medium);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    color: var(--text-brand);
+  }
+
+  details[open] summary::after {
+    content: '–';
+  }
+
+  details p {
+    margin: 0 0 var(--space-5);
+    color: var(--text-secondary);
+  }
+
+  .more {
+    margin-top: var(--space-8);
+  }
+</style>

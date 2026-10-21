@@ -1,0 +1,91 @@
+---
+// Full-width page header with a photo behind it. Without a photo it falls back
+// to the starfield, so pages still look finished before photos exist.
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  photo?: string;
+  back?: { label: string; href: string };
+}
+const { title, eyebrow, intro, photo, back } = Astro.props;
+---
+<header
+  class:list={['hero', !photo && 'sb-starfield sb-starfield--nebula']}
+  style={photo ? `--hero-photo: url('${url(photo)}')` : undefined}
+>
+  <div class="container inner">
+    {back && <a class="back" href={url(back.href)}>← {back.label}</a>}
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {intro && <p class="lead intro">{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(360px, 52vh, 560px);
+    padding: var(--space-16) 0 var(--space-12);
+    border-bottom: 1px solid var(--border-hairline);
+    background-color: var(--bg-page);
+    background-image:
+      linear-gradient(to top, var(--bg-page) 4%, color-mix(in srgb, var(--bg-page) 70%, transparent) 45%, color-mix(in srgb, var(--bg-page) 35%, transparent)),
+      var(--hero-photo, none);
+    background-size: cover;
+    /* Favor the upper part of the photo, where faces usually are. */
+    background-position: center 25%;
+  }
+
+  .hero.sb-starfield {
+    min-height: clamp(300px, 40vh, 420px);
+  }
+
+  .inner {
+    position: relative;
+    width: 100%;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--text-secondary);
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--blue-300);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .intro {
+    max-width: 60ch;
+    margin: var(--space-5) 0 0;
+    color: var(--text-secondary);
+  }
+</style>

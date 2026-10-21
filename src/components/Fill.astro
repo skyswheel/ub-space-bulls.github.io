@@ -1,0 +1,10 @@
+---
+// Shows text as-is. Text that is still a [PLACEHOLDER] is highlighted in the
+// local preview (npm run dev) so it's easy to find, but not on the live site.
+interface Props {
+  text?: string;
+}
+const { text = '' } = Astro.props;
+const highlight = import.meta.env.DEV && text.trim().startsWith('[');
+---
+{highlight ? <span class="todo">{text}</span> : text}

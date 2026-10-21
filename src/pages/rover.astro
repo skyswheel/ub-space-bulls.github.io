@@ -1,0 +1,348 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import { missions } from '../data/site';
+import { rovers } from '../data/rovers';
+import { teamUrl } from '../lib/url';
+
+// The newest rover is featured; edit or add rovers in src/data/rovers.ts.
+const [rover, ...pastRovers] = rovers;
+
+// Subsystems from the 2026–2027 Sponsorship Package.
+const subsystems = [
+  { name: 'Robotic arm', teams: [{ name: 'Manipulation', id: 'manipulation' }], body: 'Picks up samples, carries equipment and works tools and controls built for human hands.' },
+  { name: 'Drivetrain & structures', teams: [{ name: 'Chassis', id: 'chassis' }], body: 'The frame, suspension and wheels that carry everything else over rough desert terrain.' },
+  { name: 'Science payload', teams: [{ name: 'Research', id: 'research' }, { name: 'Analysis', id: 'analysis' }], body: 'Collects and analyzes soil to look for signs of past or present life.' },
+  { name: 'Power & communications', teams: [{ name: 'Electrical', id: 'electrical' }], body: 'Battery, power distribution and the radio link back to the base station.' },
+  { name: 'Embedded & autonomy', teams: [{ name: 'Software', id: 'software' }], body: 'Motor control, sensors, and the software that lets the rover drive itself.' },
+];
+
+const problems = [
+  'Autonomous navigation over unstructured, GPS-degraded desert terrain',
+  'Dexterous manipulation for equipment servicing and sample handling',
+  'Onboard instrumentation for detecting biosignatures in regolith',
+  'Long-range telemetry and control across rugged, obstructed terrain',
+];
+
+// Which teams each URC mission leans on most.
+const missionTeams: Record<string, { name: string; id: string }[]> = {
+  Science: [{ name: 'Research', id: 'research' }, { name: 'Analysis', id: 'analysis' }, { name: 'Manipulation', id: 'manipulation' }],
+  'Extreme Delivery': [{ name: 'Chassis', id: 'chassis' }, { name: 'Manipulation', id: 'manipulation' }],
+  'Equipment Servicing': [{ name: 'Manipulation', id: 'manipulation' }, { name: 'Software', id: 'software' }],
+  'Autonomous Navigation': [{ name: 'Software', id: 'software' }, { name: 'Electrical', id: 'electrical' }],
+};
+---
+<BaseLayout title="Rover" description="The Space Bulls Mars rover: specs, subsystems, and the engineering problems we're solving.">
+  <PageHeader
+    title="The rover"
+    intro="Designed for Mars, built at UB. Our rover carries a robotic arm and a science payload, and every part of it is designed around the four University Rover Challenge missions."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="year">{rover.year} rover · Our latest</p>
+          <h2>{rover.name}</h2>
+          {rover.summary && <p class="lead">{rover.summary}</p>}
+        </div>
+      </div>
+      <Photo src={rover.photo.src} alt={rover.photo.alt} ratio="21 / 9" eager />
+      <dl class="specs">
+        {rover.specs.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.value}{s.unit && <span class="unit">{s.unit}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Subsystems</h2>
+          <p class="lead">Each part of the rover is owned by one of our teams.</p>
+        </div>
+      </div>
+      <ul class="rule-list subsystems">
+        {subsystems.map((s) => (
+          <li>
+            <h3>{s.name}</h3>
+            <p>{s.body}</p>
+            <span class="team-links">
+              {s.teams.map((t) => <a href={teamUrl(t.id)}>{t.name} team →</a>)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <Photo src={(rover.fieldPhoto ?? rover.photo).src} alt={(rover.fieldPhoto ?? rover.photo).alt} ratio="4 / 3" />
+      <div>
+        <h2>Problems we're solving</h2>
+        <ol class="problems">
+          {problems.map((p) => <li>{p}</li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Built for the URC missions</h2>
+          <p class="lead">
+            The University Rover Challenge scores rovers on four field missions at the Mars Desert Research Station in
+            Utah.
+          </p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Mission</th>
+              <th scope="col">The task</th>
+              <th scope="col">Teams involved</th>
+            </tr>
+          </thead>
+          <tbody>
+            {missions.map((m) => (
+              <tr>
+                <th scope="row">{m.name}</th>
+                <td>{m.body}</td>
+                <td>
+                  {missionTeams[m.name]?.map((t, i) => (
+                    <>{i > 0 && ', '}<a href={teamUrl(t.id)}>{t.name}</a></>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {pastRovers.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2>Past rovers</h2>
+        <ul class="past">
+          {pastRovers.map((p) => (
+            <li>
+              <Photo src={p.photo.src} alt={p.photo.alt} ratio="16 / 9" />
+              <p class="year">{p.year} rover</p>
+              <h3>{p.name}</h3>
+              {p.summary && <p>{p.summary}</p>}
+              <p class="past-specs">
+                {p.specs.map((s) => `${s.label} ${s.value}${s.unit ? ` ${s.unit}` : ''}`).join(' · ')}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+
+</BaseLayout>
+
+<style>
+  .year {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--blue-300);
+  }
+
+  .past {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  }
+
+  .past .year {
+    margin-top: var(--space-4);
+  }
+
+  .past h3 {
+    margin: 0 0 var(--space-1);
+  }
+
+  .past p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .past .past-specs {
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-muted);
+  }
+
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: var(--space-10) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  @media (max-width: 860px) {
+    .specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .specs dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .specs dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: var(--weight-semibold);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unit {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-md);
+    font-weight: var(--weight-regular);
+    color: var(--text-muted);
+  }
+
+  .subsystems li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 170px;
+    gap: var(--space-6);
+    padding: var(--space-6) 0;
+    align-items: baseline;
+  }
+
+  @media (max-width: 640px) {
+    .subsystems li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+  }
+
+  .subsystems h3 {
+    margin: 0;
+  }
+
+  .subsystems p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .team-links {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: var(--space-1);
+  }
+
+  .subsystems a {
+    white-space: nowrap;
+    font-size: var(--text-body);
+  }
+
+  @media (max-width: 640px) {
+    .team-links {
+      align-items: start;
+    }
+  }
+
+  .problems {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: p;
+  }
+
+  .problems li {
+    counter-increment: p;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 19px;
+  }
+
+  .problems li::before {
+    content: counter(p, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-md);
+    color: var(--text-brand);
+    padding-top: 4px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--space-4) var(--space-5);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  thead th {
+    background: var(--ink-800);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  tbody th {
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  td {
+    color: var(--text-secondary);
+  }
+
+</style>

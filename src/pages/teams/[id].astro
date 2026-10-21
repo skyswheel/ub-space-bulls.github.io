@@ -1,0 +1,297 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
+import PersonCard from '../../components/PersonCard.astro';
+import Photo from '../../components/Photo.astro';
+import Fill from '../../components/Fill.astro';
+import { url } from '../../lib/url';
+import { divisionById } from '../../data/divisions';
+import { showTeamPages } from '../../data/site';
+
+export async function getStaticPaths() {
+  if (!showTeamPages) return [];
+  const teams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+  return teams.map((team, i) => ({
+    params: { id: team.id },
+    props: {
+      team,
+      index: i,
+      total: teams.length,
+      prev: teams[(i - 1 + teams.length) % teams.length],
+      next: teams[(i + 1) % teams.length],
+    },
+  }));
+}
+
+const { team, index, total, prev, next } = Astro.props;
+const { Content } = await render(team);
+const { name, summary, photo, workPhoto, leads, subteams, skills, learn } = team.data;
+const division = divisionById(team.data.division);
+const people = [...leads, ...(division ? [division.lead] : [])];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<BaseLayout title={name} description={summary.startsWith('[') ? `The ${name} team at Space Bulls.` : summary}>
+  <PhotoHero
+    photo={photo}
+    back={{ label: 'All teams', href: 'teams/' }}
+    eyebrow={`Team ${pad(index + 1)} / ${pad(total)} · ${division ? `${division.name} division` : 'Operations'}`}
+    title={name}
+  >
+    <p class="lead intro"><Fill text={summary} /></p>
+  </PhotoHero>
+
+  <section class="section">
+    <div class:list={['container', workPhoto && 'split']}>
+      <div>
+        <h2>Inside {name}</h2>
+        <div class="prose body"><Content /></div>
+        {skills.length > 0 && (
+          <div class="tools">
+            <p class="label">Tools and skills</p>
+            <ul>{skills.map((s) => <li class="sb-badge sb-badge--neutral"><Fill text={s} /></li>)}</ul>
+          </div>
+        )}
+      </div>
+      {workPhoto && <Photo src={workPhoto} alt={`The ${name} team at work`} ratio="1 / 1" />}
+    </div>
+  </section>
+
+  {learn.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <h2>What you'll learn</h2>
+        <ol class="learn">
+          {learn.map((l, i) => (
+            <li>
+              <span class="num">{pad(i + 1)}</span>
+              <h3><Fill text={l.title} /></h3>
+              <p><Fill text={l.body} /></p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {subteams.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2>How {name} is organized</h2>
+        <p class="lead">
+          {name} is split into {subteams.length} subteams, each owning one part of the work.
+        </p>
+        <ol class="subteams">
+          {subteams.map((s, i) => (
+            <li>
+              <span class="num">{pad(i + 1)}</span>
+              <div>
+                <h3>{s.name}</h3>
+                <p><Fill text={s.summary} /></p>
+                {s.tags.length > 0 && (
+                  <ul class="tags">{s.tags.map((t) => <li class="sb-badge sb-badge--neutral">{t}</li>)}</ul>
+                )}
+              </div>
+              <div class="sub-lead">
+                {s.leads.length > 0 ? (
+                  s.leads.map((l) => (
+                    <p>
+                      <span class="label">{l.role}</span>
+                      <Fill text={l.name} />
+                    </p>
+                  ))
+                ) : (
+                  <p class="muted">Led by the team lead</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class:list={['section', subteams.length > 0 && 'section-alt']}>
+    <div class="container">
+      <div class="section-head">
+        <h2>Meet {name}</h2>
+        <a class="arrow-link" href={url('about/#leadership')}>All leads</a>
+      </div>
+      <div class="people">
+        {people.map((p) => <PersonCard {...p} />)}
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager container" aria-label="Other teams">
+    <a href={url(`teams/${prev.id}/`)}>
+      <span class="label">Previous</span>
+      <span class="pager-name">← {prev.data.name}</span>
+    </a>
+    <a class="all" href={url('teams/')}>All teams</a>
+    <a class="next" href={url(`teams/${next.id}/`)}>
+      <span class="label">Next</span>
+      <span class="pager-name">{next.data.name} →</span>
+    </a>
+  </nav>
+
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    margin: var(--space-5) 0 0;
+    color: var(--text-secondary);
+  }
+
+  .label {
+    display: block;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .body {
+    max-width: 68ch;
+    margin-top: var(--space-4);
+  }
+
+  .tools {
+    margin-top: var(--space-8);
+  }
+
+  .tools ul,
+  .tags {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--blue-300);
+  }
+
+  .learn {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+
+  .learn li {
+    padding: var(--space-6);
+    background: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .learn h3 {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: 20px;
+  }
+
+  .learn p {
+    margin: 0;
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .subteams {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .subteams > li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-8) 0;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  @media (max-width: 640px) {
+    .subteams > li {
+      grid-template-columns: 40px minmax(0, 1fr);
+    }
+
+    .sub-lead {
+      grid-column: 2;
+    }
+  }
+
+  .subteams .num {
+    padding-top: 6px;
+  }
+
+  .subteams h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 24px;
+  }
+
+  .subteams p {
+    margin: 0;
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .sub-lead p {
+    color: var(--text-primary);
+  }
+
+  .people {
+    display: grid;
+    gap: var(--space-8) var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 240px));
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-6);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    color: var(--text-primary);
+  }
+
+  .pager a:hover {
+    text-decoration: none;
+    color: var(--blue-200);
+  }
+
+  .pager .all {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+    color: var(--text-secondary);
+  }
+
+  .pager .next {
+    text-align: right;
+  }
+
+  .pager-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: var(--weight-semibold);
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatDate } from '../lib/date';
+
+interface Props {
+  post: CollectionEntry<'news'>;
+}
+const { post } = Astro.props;
+---
+<article class="news-card">
+  <time datetime={post.data.date.toISOString()} class="muted">{formatDate(post.data.date)}</time>
+  <h3><a href={url(`news/${post.id}/`)}>{post.data.title}</a></h3>
+  <p class="muted">{post.data.summary}</p>
+</article>
+
+<style>
+  .news-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: var(--space-6) 0;
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    letter-spacing: var(--track-mono);
+  }
+
+  h3 {
+    margin: 0;
+  }
+
+  h3 a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--text-brand);
+  }
+</style>

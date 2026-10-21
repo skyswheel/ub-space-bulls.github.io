@@ -2,6 +2,42 @@
 
 The website for Space Bulls, the University at Buffalo's Mars rover team. It's built with [Astro](https://astro.build) and styled with the Space Bulls design system.
 
+## Future updates
+
+Things still to do on the site, roughly in order. Tick them off here as they're done.
+
+### New photos
+- [ ] An "at work" photo for each team (Software, Analysis, Chassis and Research don't have one yet). Add it as `workPhoto:` in that team's file in `src/content/teams/`.
+- [ ] A main photo for Research (`photo:` in `src/content/teams/research.md`). It shows the starfield until then.
+- [ ] Headshots for team leads, added as `photo:` for each person. Square crops look best.
+- [ ] Swap in better shots wherever you have them: build sessions, field tests, competition. Photos go in `public/images/photos/`. Give them the same color touch-up as the rest so they match (see [Photos](#photos)).
+
+### Individual team pages
+These are switched off until they have real content (see [Edit a team](#edit-a-team)). For each team file in `src/content/teams/`:
+- [ ] Team lead(s): name, major and year, email
+- [ ] The "Inside [team]" paragraph, under the `---` at the bottom of the file
+- [ ] `skills`: the tools and software the team uses
+- [ ] `learn`: three "What you'll learn" cards
+- [ ] Subteam summaries and subteam leads (Electrical and Chassis)
+- [ ] When every team is done, set `showTeamPages = true` in `src/data/site.ts` and check each page with `npm run dev`. Anything still in `[brackets]` is highlighted in yellow.
+
+### TAURUS, the 2027 rover
+- [ ] Add TAURUS to the top of the list in `src/data/rovers.ts` with its year, photos and specs (see [Rovers](#rovers)). LYRA moves to "Past rovers" automatically.
+- [ ] Update the Home page header photos in `heroPhotos` in `src/data/site.ts` to show TAURUS.
+- [ ] Add a line to `timeline` in `src/data/site.ts` when it's finished or competes.
+
+### Other
+- [ ] Sponsorship package PDF: change the battery from 6S to 4S so it matches the website, then replace `public/space-bulls-sponsorship-package.pdf`.
+- [ ] Emails for the Chief Engineer (`chief` in `src/data/site.ts`) and division leads (`src/data/divisions.ts`). They stay hidden until filled in.
+- [ ] First real news post; this also turns on the News page (see [News](#news)). Delete the three sample drafts.
+
+### Every semester
+- [ ] Leadership changes: `chief` in `src/data/site.ts`, `src/data/divisions.ts`, and the leads in each team file
+- [ ] Member count and other numbers in `stats` (`src/data/site.ts`)
+- [ ] `timeline` and `ahead` (`src/data/site.ts`)
+- [ ] New sponsors: `src/data/sponsors.ts` plus logos in `public/images/sponsors/`
+- [ ] Meeting rooms, if they change (`meetings` in `src/data/site.ts`)
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 22.22 or newer.

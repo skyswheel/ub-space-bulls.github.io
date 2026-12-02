@@ -40,9 +40,10 @@ export const site = {
 // Background photos for the top of the home page. With two or more they fade
 // from one to the next every few seconds. Use wide photos, at least 2000px across.
 // Add position: 'center 30%' to a photo to change which part stays in view.
-// Each team has its own page under /teams/<id>/. They're off until the pages
-// have real content; meanwhile team links go to that team's card on /teams/.
-export const showTeamPages = false;
+// Add a team ID here when its profile has been reviewed and is ready to publish.
+// Unlisted teams still link to their card on /teams/.
+export const publishedTeamIds: string[] = [];
+export const isTeamPublished = (id: string) => publishedTeamIds.includes(id);
 
 export const heroPhotos = [
   { src: 'images/photos/rover-lab-wide.jpg', alt: 'The Space Bulls rover in the lab with its robotic arm raised' },

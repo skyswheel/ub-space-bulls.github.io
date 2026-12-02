@@ -7,11 +7,45 @@ import Photo from '../../components/Photo.astro';
 import Fill from '../../components/Fill.astro';
 import { url } from '../../lib/url';
 import { divisionById } from '../../data/divisions';
-import { showTeamPages } from '../../data/site';
+import { isTeamPublished, publishedTeamIds } from '../../data/site';
 
 export async function getStaticPaths() {
-  if (!showTeamPages) return [];
-  const teams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+  const allTeams = await getCollection('teams');
+  const unknownIds = publishedTeamIds.filter((id) => !allTeams.some((team) => team.id === id));
+  if (unknownIds.length > 0) throw new Error(`Unknown published team IDs: ${unknownIds.join(', ')}`);
+
+  const teams = allTeams
+    .filter((team) => isTeamPublished(team.id))
+    .sort((a, b) => a.data.order - b.data.order);
+  for (const team of teams) {
+    const incomplete: string[] = [];
+    const check = (label: string, value?: string) => {
+      if (!value?.trim() || value.trim().startsWith('[')) incomplete.push(label);
+    };
+
+    check('summary', team.data.summary);
+    check('Inside the team copy', team.body);
+    if (team.data.leads.length === 0) incomplete.push('team lead');
+    team.data.leads.forEach((lead, i) => {
+      check(`lead ${i + 1} name`, lead.name);
+      if (lead.major) check(`lead ${i + 1} major`, lead.major);
+      if (lead.email) check(`lead ${i + 1} email`, lead.email);
+    });
+    if (team.data.skills.length === 0) incomplete.push('tools and skills');
+    if (team.data.learn.length !== 3) incomplete.push('three learning outcomes');
+    team.data.learn.forEach((item, i) => {
+      check(`learning outcome ${i + 1} title`, item.title);
+      check(`learning outcome ${i + 1} body`, item.body);
+    });
+    team.data.subteams.forEach((subteam) => {
+      check(`${subteam.name} summary`, subteam.summary);
+      subteam.leads.forEach((lead, i) => check(`${subteam.name} lead ${i + 1}`, lead.name));
+    });
+    if (team.data.workPhoto) check('work photo description', team.data.workPhotoAlt);
+    if (incomplete.length > 0) {
+      throw new Error(`Cannot publish ${team.id}: complete ${incomplete.join(', ')}`);
+    }
+  }
   return teams.map((team, i) => ({
     params: { id: team.id },
     props: {
@@ -26,7 +60,7 @@ export async function getStaticPaths() {
 
 const { team, index, total, prev, next } = Astro.props;
 const { Content } = await render(team);
-const { name, summary, photo, workPhoto, leads, subteams, skills, learn } = team.data;
+const { name, summary, photo, workPhoto, workPhotoAlt, leads, subteams, skills, learn } = team.data;
 const division = divisionById(team.data.division);
 const people = [...leads, ...(division ? [division.lead] : [])];
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -53,7 +87,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </div>
         )}
       </div>
-      {workPhoto && <Photo src={workPhoto} alt={`The ${name} team at work`} ratio="1 / 1" />}
+      {workPhoto && <Photo src={workPhoto} alt={workPhotoAlt ?? ''} ratio="1 / 1" />}
     </div>
   </section>
 
@@ -123,16 +157,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
-  <nav class="pager container" aria-label="Other teams">
-    <a href={url(`teams/${prev.id}/`)}>
+  <nav class:list={['pager', 'container', { 'pager--single': total === 1 }]} aria-label="Other teams">
+    {total > 1 && <a href={url(`teams/${prev.id}/`)}>
       <span class="label">Previous</span>
       <span class="pager-name">← {prev.data.name}</span>
-    </a>
+    </a>}
     <a class="all" href={url('teams/')}>All teams</a>
-    <a class="next" href={url(`teams/${next.id}/`)}>
+    {total > 1 && <a class="next" href={url(`teams/${next.id}/`)}>
       <span class="label">Next</span>
       <span class="pager-name">{next.data.name} →</span>
-    </a>
+    </a>}
   </nav>
 
 </BaseLayout>
@@ -264,6 +298,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     gap: var(--space-6);
     padding-top: var(--space-10);
     padding-bottom: var(--space-10);
+  }
+
+  .pager--single {
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
 
   .pager a {

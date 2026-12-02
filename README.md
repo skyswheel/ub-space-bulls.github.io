@@ -13,13 +13,13 @@ Things still to do on the site, roughly in order. Tick them off here as they're 
 - [ ] Swap in better shots wherever you have them: build sessions, field tests, competition. Photos go in `public/images/photos/`. Give them the same color touch-up as the rest so they match (see [Photos](#photos)).
 
 ### Individual team pages
-These are switched off until they have real content (see [Edit a team](#edit-a-team)). For each team file in `src/content/teams/`:
+Publish these one at a time as their content is verified. See the [full team-page content checklist](TEAM_PAGES.md) and [Edit a team](#edit-a-team). For each team file in `src/content/teams/`:
 - [ ] Team lead(s): name, major and year, email
 - [ ] The "Inside [team]" paragraph, under the `---` at the bottom of the file
 - [ ] `skills`: the tools and software the team uses
 - [ ] `learn`: three "What you'll learn" cards
 - [ ] Subteam summaries and subteam leads (Electrical and Chassis)
-- [ ] When every team is done, set `showTeamPages = true` in `src/data/site.ts` and check each page with `npm run dev`. Anything still in `[brackets]` is highlighted in yellow.
+- [ ] Add each finished team's file name (without `.md`) to `publishedTeamIds` in `src/data/site.ts`, then check its page with `npm run dev`. The build rejects published pages with placeholder content.
 
 ### TAURUS, the 2027 rover
 - [ ] Add TAURUS to the top of the list in `src/data/rovers.ts` with its year, photos and specs (see [Rovers](#rovers)). LYRA moves to "Past rovers" automatically.
@@ -92,7 +92,7 @@ To add a new rover, copy the LYRA entry, paste it at the top of the list, and ch
 
 Each team is one file in `src/content/teams/`, e.g. `chassis.md`. Teams appear on the Teams page and on the home, About, Join and Rover pages.
 
-**Team pages are switched off for now.** Each team can also have its own page (`/teams/chassis/`) with its leads, subteams and what you'll learn, but those pages still need real content. Until then, team links go to that team's card on the Teams page. To turn them on, set `showTeamPages = true` in `src/data/site.ts`; that also brings back the Teams dropdown in the nav.
+**Team pages are unpublished for now.** Each team can have its own page (`/teams/chassis/`) with its leads, subteams and what you'll learn. Until a team is ready, its links go to its card on `/teams/`. Add the team's ID to `publishedTeamIds` in `src/data/site.ts` when its content is complete. The build checks the published profile for placeholder text, and the Teams menu includes only published pages.
 
 ```md
 ---

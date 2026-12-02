@@ -3,6 +3,7 @@ name: "Operations & Outreach"
 order: 7
 photo: "images/photos/gbm-lecture-hall.jpg"
 workPhoto: "images/photos/meeting-workshop.jpg"
+workPhotoAlt: "Students gathered around tables during a Space Bulls workshop"
 summary: "Keeps the team running behind the scenes, bringing in sponsors, building relationships across the university, and running our social media."
 leads:
   - name: "[LEAD NAME]"

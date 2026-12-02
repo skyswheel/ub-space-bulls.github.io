@@ -2,11 +2,13 @@
 import { getCollection } from 'astro:content';
 import { url } from '../lib/url';
 import { divisions } from '../data/divisions';
-import { showTeamPages } from '../data/site';
+import { isTeamPublished } from '../data/site';
 import { getPublishedNews } from '../lib/news';
 
 // The Teams dropdown lists every file in src/content/teams/, grouped by division.
-const allTeams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
+const allTeams = (await getCollection('teams'))
+  .filter((team) => isTeamPublished(team.id))
+  .sort((a, b) => a.data.order - b.data.order);
 const teams = [...divisions.map((d) => d.id), undefined].flatMap((id) => {
   const group = allTeams.filter((t) => t.data.division === id);
   const division = divisions.find((d) => d.id === id);
@@ -20,7 +22,7 @@ const teams = [...divisions.map((d) => d.id), undefined].flatMap((id) => {
 type Link = { href: string; label: string; group?: string };
 const links: (Link & { children?: Link[] })[] = [
   { href: 'about/', label: 'About' },
-  showTeamPages ? { href: 'teams/', label: 'Teams', children: [{ href: 'teams/', label: 'All teams' }, ...teams] } : { href: 'teams/', label: 'Teams' },
+  teams.length > 0 ? { href: 'teams/', label: 'Teams', children: [{ href: 'teams/', label: 'All teams' }, ...teams] } : { href: 'teams/', label: 'Teams' },
   { href: 'rover/', label: 'Rover' },
   ...((await getPublishedNews()).length > 0 ? [{ href: 'news/', label: 'News' }] : []),
   { href: 'sponsors/', label: 'Sponsors' },

@@ -5,7 +5,7 @@ import PhotoHero from '../../components/PhotoHero.astro';
 import Photo from '../../components/Photo.astro';
 import Fill from '../../components/Fill.astro';
 import { divisions, divisionById } from '../../data/divisions';
-import { chief, showTeamPages } from '../../data/site';
+import { chief, isTeamPublished } from '../../data/site';
 import { url } from '../../lib/url';
 
 const teams = (await getCollection('teams')).sort((a, b) => a.data.order - b.data.order);
@@ -25,10 +25,11 @@ const leaders = [chief, ...divisions.map((d) => d.lead)];
       <ul class="cards">
         {teams.map((t, i) => {
           const division = divisionById(t.data.division);
-          const Card = showTeamPages ? 'a' : 'div';
+          const published = isTeamPublished(t.id);
+          const Card = published ? 'a' : 'div';
           return (
             <li id={t.id}>
-              <Card class="card" href={showTeamPages ? url(`teams/${t.id}/`) : undefined}>
+              <Card class="card" href={published ? url(`teams/${t.id}/`) : undefined}>
                 {t.data.photo || t.data.workPhoto ? (
                   <Photo src={t.data.photo ?? t.data.workPhoto} alt="" ratio="16 / 10" />
                 ) : (

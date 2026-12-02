@@ -39,6 +39,7 @@ const teams = defineCollection({
     // Photo of the team working, shown beside "Inside <team>" and on the team
     // card when there's no cover photo, e.g. "images/photos/electrical-soldering.jpg".
     workPhoto: z.string().optional(),
+    workPhotoAlt: z.string().optional(),
     leads: z.array(person).default([]),
     subteams: z
       .array(

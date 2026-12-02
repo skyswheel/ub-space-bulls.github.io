@@ -1,12 +1,16 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Published by GitHub Pages from the UB-Space-Bulls/ub-space-bulls.github.io repo
-// (see .github/workflows/deploy.yml). If the site ever moves to a custom domain,
-// change `site` to that address. Every internal link goes through src/lib/url.ts,
-// so a `base` path can be added here too if the site moves under a sub-path.
+// GitHub Pages serves the organization repo at /, but forks at /<repo>/.
+// GitHub Actions supplies GITHUB_REPOSITORY during deployment. Local builds
+// keep the organization URL unless this variable is set for preview testing.
+// @ts-expect-error The config runs in Node; this project does not load Node globals into Astro's content types.
+const [owner, repository] = process.env.GITHUB_REPOSITORY?.split('/') ?? [];
+const isProjectSite = owner && repository && repository.toLowerCase() !== `${owner.toLowerCase()}.github.io`;
+
 export default defineConfig({
   // The floating dev toolbar only shows on `npm run dev`; it's off to keep previews clean.
   devToolbar: { enabled: false },
-  site: 'https://ub-space-bulls.github.io',
+  site: owner ? `https://${owner.toLowerCase()}.github.io` : 'https://ub-space-bulls.github.io',
+  ...(isProjectSite ? { base: `/${repository}` } : {}),
 });

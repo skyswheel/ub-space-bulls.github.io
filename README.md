@@ -153,6 +153,12 @@ The three sample posts in that folder have `draft: true`, so they never show. Co
 
 The site is live at https://ub-space-bulls.github.io, served by GitHub Pages from the `UB-Space-Bulls/ub-space-bulls.github.io` repo. Every push to `main` rebuilds and republishes it automatically (`.github/workflows/deploy.yml`); it takes a minute or two. Check progress in the repo's **Actions** tab.
 
+### Previewing a fork on GitHub Pages
+
+A fork such as `skyswheel/ub-space-bulls.github.io` has its own preview address: `https://skyswheel.github.io/ub-space-bulls.github.io/`. The build reads `GITHUB_REPOSITORY` in GitHub Actions and adds the repository path for fork previews; the organization site's root URL stays the same.
+
+On a new fork, enable workflows on the fork's **Actions** tab. Then open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Open **Actions → Deploy to GitHub Pages**, run the workflow on `main`, and wait for its deployment job to finish. Later pushes to `main` deploy automatically.
+
 ```bash
 git add -A
 git commit -m "Describe the change"

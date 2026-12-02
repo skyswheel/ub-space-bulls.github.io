@@ -7,18 +7,19 @@ The website for Space Bulls, the University at Buffalo's Mars rover team. It's b
 Things still to do on the site, roughly in order. Tick them off here as they're done.
 
 ### New photos
-- [ ] An "at work" photo for each team (Software, Analysis, Chassis and Research don't have one yet). Add it as `workPhoto:` in that team's file in `src/content/teams/`.
+- [ ] An "at work" photo for Chassis and Research. Add it as `workPhoto:` in that team's file in `src/content/teams/`. Confirm that the new science testing photo assigned to Analysis shows that team's work.
 - [ ] A main photo for Research (`photo:` in `src/content/teams/research.md`). It shows the starfield until then.
+- [ ] A wide, current full-team photo for the About page and, if it fits, the Teams page header.
 - [ ] Headshots for team leads, added as `photo:` for each person. Square crops look best.
 - [ ] Swap in better shots wherever you have them: build sessions, field tests, competition. Photos go in `public/images/photos/`. Give them the same color touch-up as the rest so they match (see [Photos](#photos)).
 
 ### Individual team pages
 Publish these one at a time as their content is verified. See the [full team-page content checklist](TEAM_PAGES.md) and [Edit a team](#edit-a-team). For each team file in `src/content/teams/`:
-- [ ] Team lead(s): name, major and year, email
+- [ ] Team lead(s): current name and role. Major, year, a public email address, LinkedIn, and a headshot are optional.
 - [ ] The "Inside [team]" paragraph, under the `---` at the bottom of the file
 - [ ] `skills`: the tools and software the team uses
 - [ ] `learn`: three "What you'll learn" cards
-- [ ] Subteam summaries and subteam leads (Electrical and Chassis)
+- [ ] Subteam summaries and current subteam leads (Electrical, Software, and Chassis)
 - [ ] Add each finished team's file name (without `.md`) to `publishedTeamIds` in `src/data/site.ts`, then check its page with `npm run dev`. The build rejects published pages with placeholder content.
 
 ### TAURUS, the 2027 rover

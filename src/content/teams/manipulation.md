@@ -3,8 +3,8 @@ name: "Manipulation"
 order: 5
 division: "mechanical"
 photo: "images/photos/cad-review.jpg"
-workPhoto: "images/photos/cad-end-effector.png"
-workPhotoAlt: "CAD rendering of a robotic gripper with gears"
+workPhoto: "images/photos/arm-cad-session-2026.jpg"
+workPhotoAlt: "Arm team members reviewing CAD models together in their workroom"
 summary: "Builds the rover's 5-DOF robotic arm: modeling it in CAD, checking parts with FEA, 3D printing them, and integrating the actuators and sensors that move it."
 leads:
   - name: "[LEAD NAME]"

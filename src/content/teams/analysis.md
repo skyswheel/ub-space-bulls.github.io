@@ -3,6 +3,8 @@ name: "Analysis"
 order: 4
 division: "science"
 photo: "images/photos/analysis-assembly.jpg"
+workPhoto: "images/photos/science-component-test-2026.jpg"
+workPhotoAlt: "Science members examining a rover component during a testing session"
 summary: "Designs and builds the rover's science payload, turning the methods Research selects into instruments that test samples in the field."
 leads:
   - name: "[LEAD NAME]"

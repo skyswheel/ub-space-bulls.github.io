@@ -3,6 +3,8 @@ name: "Software"
 order: 2
 division: "systems"
 photo: "images/photos/software-simulation.jpg"
+workPhoto: "images/photos/software-meeting-2026.jpg"
+workPhotoAlt: "Space Bulls software members gathered around laptops during a team meeting"
 summary: "Writes the code that runs the rover, from robotics algorithms and localization to ROS 2, simulation, and integration with the hardware."
 leads:
   - name: "[LEAD NAME]"

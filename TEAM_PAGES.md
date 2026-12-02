@@ -16,10 +16,10 @@ Each team has a draft in `src/content/teams/`. The page layout is built, but no 
 | Team | Existing images | Additional information or image needed |
 | --- | --- | --- |
 | Electrical | Team cover, soldering work photo | Power Distribution and Communications summaries and current subteam leads. |
-| Software | Simulation cover | Algorithms and Embedded Systems summaries and current subteam leads; a real work photo. |
-| Research | None | Cover and work photos. |
-| Analysis | Assembly cover | Work photo. |
-| Manipulation | CAD review cover, CAD image as work photo | Confirm whether the CAD image should remain or be replaced by a real work photo. |
+| Software | Simulation cover, meeting work photo | Algorithms and Embedded Systems summaries and current subteam leads. |
+| Research | None | Cover and work photos that can be attributed to Research specifically. |
+| Analysis | Assembly cover, science testing work photo | Confirm that the science testing photo shows Analysis work. |
+| Manipulation | CAD review cover, arm CAD work photo | Confirm the arm work photo shows the current Manipulation team. |
 | Chassis | Rover CAD render cover | Drivetrain and Structures summaries and current subteam leads; a real work photo. |
 | Operations & Outreach | Meeting cover and workshop work photo | Team lead and co-lead names and roles. |
 
@@ -30,3 +30,17 @@ The current drafts contain eight lead-name placeholders across the seven teams, 
 - [ ] Confirm the current Chief Engineer and three division leads in `src/data/site.ts` and `src/data/divisions.ts`.
 - [ ] Confirm whether the site-wide "10 subteams" figure is current. The team files currently name six subteams under Electrical, Software, and Chassis.
 - [ ] Confirm the current member count, meeting location, and team ordering.
+
+## Photos reviewed from the team archive
+
+The following images came from `Media & Materials.zip`; each is used once in the current site or in a draft team profile. The archive has many similar shots, so these were selected for clear subjects and distinct activities.
+
+| Site image | Original archive file | Use |
+| --- | --- | --- |
+| `software-meeting-2026.jpg` | `2.3.26 Software Meeting.jpg` | Software draft work photo. |
+| `arm-cad-session-2026.jpg` | `Arm/Pictures & Videos/Meeting4 11.23.26.jpg` | Manipulation draft work photo. |
+| `science-component-test-2026.jpg` | `Science/Pictures & Videos/Science Testing4 8.23.26.JPG` | Analysis draft work photo; team attribution needs confirmation. |
+| `arm-team-2026.jpg` | `Arm/Pictures & Videos/Meeting5 11.23.26.jpg` | About gallery. |
+| `science-test-2026.jpg` | `Science/Pictures & Videos/Science Testing3 8.23.26.JPG` | About gallery. |
+
+The wide full-team photo expected Thursday can replace the existing About group photo and can also be considered for the Teams page header after it is reviewed. Aim for at least 1600 px across, with faces clear and space for the header text.

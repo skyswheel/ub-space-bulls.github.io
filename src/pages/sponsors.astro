@@ -129,7 +129,7 @@ const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
           <p class="lead">In-kind donations count toward every tier at fair market value.</p>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" role="region" aria-label="Sponsorship tier comparison" tabindex="0">
         <table class="benefits">
           <caption class="visually-hidden">Benefits included at each sponsorship tier</caption>
           <thead>
@@ -338,6 +338,7 @@ const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
   .table-wrap {
     overflow-x: auto;
+    contain: paint;
   }
 
   .benefits {
